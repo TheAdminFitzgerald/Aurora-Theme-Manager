@@ -211,15 +211,33 @@ namespace AuroraThemeManager
                 Padding = new Padding(6),
             };
 
-            var bar = new FlowLayoutPanel
+            // The tab's buttons on the left; Backup and Restore at the right.
+            var bar = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = true,
+                ColumnCount = 2,
+                RowCount = 1,
                 BackColor = DesignBackground,
                 Padding = new Padding(0, 0, 0, 6),
+                Margin = Padding.Empty,
             };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            FlowLayoutPanel Buttons()
+            {
+                return new FlowLayoutPanel
+                {
+                    AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false,
+                    BackColor = DesignBackground, Margin = Padding.Empty, Padding = Padding.Empty,
+                };
+            }
+            FlowLayoutPanel left = Buttons(), right = Buttons();
+            left.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+            right.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            bar.Controls.Add(left, 0, 0);
+            bar.Controls.Add(right, 1, 0);
 
             tab.Add = BarButton("Add Image...", 110);
             tab.AddFolder = BarButton("Add Folder...", 110);
@@ -227,16 +245,16 @@ namespace AuroraThemeManager
             tab.Backup = BarButton("Backup", 80);
             tab.Restore = BarButton("Restore", 80);
             tab.PlayerDefault = BarButton("Set Player Default", 130);
-            tab.Delete = BarButton("Delete", 80);
-            bar.Controls.Add(tab.Add);
-            bar.Controls.Add(tab.AddFolder);
-            bar.Controls.Add(tab.Delete);
+            tab.Delete = BarButton("Delete Selected", 120);
+            left.Controls.Add(tab.Add);
+            left.Controls.Add(tab.AddFolder);
+            left.Controls.Add(tab.Delete);
             if (folder.CanRandomize)
-                bar.Controls.Add(tab.Randomize);
+                left.Controls.Add(tab.Randomize);
             if (folder.PlayerDefault != null)
-                bar.Controls.Add(tab.PlayerDefault);
-            bar.Controls.Add(tab.Backup);
-            bar.Controls.Add(tab.Restore);
+                left.Controls.Add(tab.PlayerDefault);
+            right.Controls.Add(tab.Backup);
+            right.Controls.Add(tab.Restore);
 
             tab.Grid = new ThumbGrid
             {
@@ -255,7 +273,7 @@ namespace AuroraThemeManager
             // Add Fill before Top so the grid takes the remaining space.  Medals put the grid beside the
             // medal list.
             if (folder.Folder == "Medals")
-                tab.Page.Controls.Add(BuildMedalAwards(tab, bar));
+                tab.Page.Controls.Add(BuildMedalAwards(tab));
             else
                 tab.Page.Controls.Add(tab.Grid);
             tab.Page.Controls.Add(bar);

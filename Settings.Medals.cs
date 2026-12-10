@@ -22,7 +22,7 @@ namespace AuroraThemeManager
         private TextBox txtMedalName, txtMedalAbbreviation;
         private NumericUpDown numMedalPoints;
         private CheckBox chkMedalMultiple;
-        private Button btnMedalReset, btnUseRibbon;
+        private Button btnMedalReset;
         private Label lblMedalDetails;
         private Panel medalDetails;
         private bool showingMedalDetails;
@@ -31,27 +31,18 @@ namespace AuroraThemeManager
         /// Splits the Medals tab: medal conditions and their details on the left, the ribbons on the
         /// right.  Returns the control to put in the page in place of the grid.
         /// </summary>
-        private Control BuildMedalAwards(ImageTab tab, FlowLayoutPanel bar)
+        private Control BuildMedalAwards(ImageTab tab)
         {
             medalTab = tab;
             bool fromDatabase;
             medalConditions = MedalSet.LoadConditions(out fromDatabase);
             medalConditionIds = new HashSet<int>(medalConditions.Select(c => c.Id));
 
-            // Toolbar: a gap, then the medal buttons (Import and Export go along the bottom of the medal list's side).
-            btnUseRibbon = BarButton("Use Ribbon", 90);
-            Button start = BarButton("Start Over", 90);
+            // Import and Export go along the bottom of the medal list's side.
             Button import = BarButton("Import Medals CSV...", 100);
             Button export = BarButton("Export Medals CSV...", 100);
-            bar.Controls.Add(new Panel { Width = 1, Height = 24, Margin = new Padding(6, 3, 12, 3), BackColor = DesignButton });
-            bar.Controls.Add(btnUseRibbon);
-            bar.Controls.Add(start);
-            tips.SetToolTip(btnUseRibbon, "Use the selected ribbon for the selected medals.\nOr double-click a ribbon, or drag it onto a medal.");
-            tips.SetToolTip(start, "Go back to the medals in Aurora's Medals\\medals.csv.");
             tips.SetToolTip(import, "Load medals from a CSV exported by Aurora's Medals window (or by ATM).");
             tips.SetToolTip(export, "Save the medals as a CSV to load with Import in Aurora's Medals window.");
-            btnUseRibbon.Click += (s, e) => UseSelectedRibbon();
-            start.Click += (s, e) => StartMedalsOver();
             import.Click += (s, e) => ImportMedals();
             export.Click += (s, e) => ExportMedals();
 
@@ -162,7 +153,6 @@ namespace AuroraThemeManager
                 if (medalList.SelectedConditions.Count > 0)
                     SetRibbon(medalList.SelectedConditions, Path.GetFileName(f));
             };
-            tab.Grid.SelectionChanged += UpdateMedalButtons;
 
             LoadWorkingMedals();
             medalList.SetItems(medalConditions, id => medals.Get(id));
@@ -332,7 +322,6 @@ namespace AuroraThemeManager
         private void MedalSelectionChanged()
         {
             ShowMedalDetails();
-            UpdateMedalButtons();
             medalTab.Grid.Invalidate();
             List<MedalCondition> chosen = medalList.SelectedConditions;
             if (chosen.Count == 1)
@@ -341,13 +330,6 @@ namespace AuroraThemeManager
                 if (a != null)
                     medalTab.Grid.ShowFile(a.FileName);
             }
-        }
-
-        private void UpdateMedalButtons()
-        {
-            if (medalList == null)
-                return;
-            btnUseRibbon.Enabled = medalList.SelectedConditions.Count > 0 && medalTab.Grid.SelectedFiles.Count == 1;
         }
 
         private void ShowMedalDetails()
@@ -418,13 +400,6 @@ namespace AuroraThemeManager
             MedalsChanged();
         }
 
-        private void UseSelectedRibbon()
-        {
-            List<string> files = medalTab.Grid.SelectedFiles;
-            if (files.Count == 1)
-                SetRibbon(medalList.SelectedConditions, Path.GetFileName(files[0]));
-        }
-
         private void ResetMedals(IEnumerable<MedalCondition> conditions)
         {
             foreach (MedalCondition c in conditions)
@@ -437,17 +412,6 @@ namespace AuroraThemeManager
             MedalAward a = medals.Get(c.Id);
             if (a != null && a.FileName.Length > 0)
                 medalTab.Grid.Select(new[] { a.FileName });
-        }
-
-        private void StartMedalsOver()
-        {
-            if (MessageBox.Show(this,
-                    "Go back to the medals in Aurora's Medals\\medals.csv?\n\nThe current medals are lost unless you export them first.",
-                    "Start Over", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
-                return;
-            medalDefaults = MedalSet.Defaults(medalConditions, medalTab.Folder.Directory);
-            medals = medalDefaults.Clone();
-            MedalsChanged();
         }
 
         private void ShowMedalMenu(MedalCondition c, Point at)

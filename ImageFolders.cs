@@ -76,17 +76,17 @@ namespace AuroraThemeManager
             },
             new ImageFolder
             {
-                Title = "Medals", Folder = "Medals", DefaultPrefix = "", DefaultDigits = 0, FixedNaming = true, KeepNumericNames = true, CanRandomize = true,
-                // Medal ribbons are 105x30; shown at native size.
-                FixedCell = new System.Drawing.Size(105, 30),
-                SavedColumns = new[] { "FCT_RaceMedals.MedalFileName" },
-            },
-            new ImageFolder
-            {
                 Title = "Races", Folder = "Races", DefaultPrefix = "race", DefaultDigits = 3, ShippedExtension = ".bmp", CanRandomize = true,
                 PlayerDefault = "race327.bmp",
                 FixedNames = new[] { "race327.bmp", "race087.bmp", "race156.bmp", "race356.bmp", "race028.bmp" },
                 SavedColumns = new[] { "FCT_Species.RacePic" },
+            },
+            new ImageFolder
+            {
+                Title = "Medals", Folder = "Medals", DefaultPrefix = "", DefaultDigits = 0, FixedNaming = true, KeepNumericNames = true, CanRandomize = true,
+                // Medal ribbons are 105x30; shown at native size.
+                FixedCell = new System.Drawing.Size(105, 30),
+                SavedColumns = new[] { "FCT_RaceMedals.MedalFileName" },
             },
             new ImageFolder
             {
