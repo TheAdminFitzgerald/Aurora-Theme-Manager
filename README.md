@@ -9,6 +9,7 @@ Aurora Theme Manager provides:
 - The ability to save, restore, and delete any number of themes created manually or obtained from the forums or other sources.
 - The ability to change toolbar icons from any of the 4,000+ icons from [game-icons.net](https://game-icons.net), or use your own .svg images
 - The ability to generate a .csv file to configure event colors.  The .csv can be imported by the player in-game.
+- The ability to choose the ribbon, name and points of the medal for each of Aurora's medal conditions, and generate a .csv file of them for the player to import in-game.
 - Flag, medal, race, ship and station image management.
 
 ![The General Colors tab](docs/screenshots/general.png)
@@ -89,7 +90,7 @@ The **Toolbar Icons** tab replaces the SVG toolbar icons in Aurora's `Icons` fol
 
 These five tabs work the same way: each shows thumbnails of one of Aurora's image folders (`Flags`, `Medals`, `Races`, `ShipIcons`, `StationIcons`).
 
-- **Add Image** and **Add Folder** adds images to the relevant folder.  Files are converted to match the default type Aurora expects for each type (`.bmp` races, `.jpg` flags, `.png` ships and stations).
+- **Add Image** and **Add Folder** adds images to the relevant folder.  Files are converted to match the default type Aurora expects for each type (`.bmp` races, `.jpg` flags, `.png` ships and stations).  A medal ribbon whose file name is only a number (`123.png`, as Aurora's own are) keeps its name, taking the place of a placeholder under that name, unless the Medals folder already has a real ribbon of that name; it is never renamed to fill another placeholder; any other overwrites the next placeholder ribbon (lowest number first), or once none is left, is given the lowest free number, unpadded (`73.png`, `74.png` and so on).
 - **Randomize** shuffles the images in the folder.  Aurora uses specific files for the spoiler races, so they always look the same between games.  This allows the spoiler races to have different images.
 - **Set Player Default** (Races and Flags) picks the image a new game gives the player: ATM swaps the selected file's name with the default (`race327.bmp`, `flag0000.jpg`).  The default is outlined in gold.  The Randomize button doesn't change the player default images.
 - **Backup** and **Restore** Copies the current set of images to/from (`ATM\Backups\<folder>`).
@@ -102,6 +103,20 @@ Aurora throws an error when an image it expects is missing.  ATM checks `AuroraD
 - Deleting one renames a spare image into its place.  If there is no spare image available, ATM creates a placeholder image using the current theme's colors and swaps it.
 - When new images are imported into the folder, the placeholder images are replaced first.
 - The same check runs when ATM starts and when files are changed outside it.  Fixes are noted in `ATM.log`.
+
+### Medal awards
+
+Aurora awards a medal for each of its medal conditions (Destroy Hostile Ship, Discover 10 Jump Points, Ten Years of Service and so on).  Medals are kept in each saved game, so, like event colors, the **Medals** tab builds a set of medals and exports it as a CSV for the player to import with **Import** in Aurora's **Medals** window.
+
+- The tab has two panels: **Selected Medals** on the left (the medal conditions and the selected medal's details) and **Available Medals** on the right (the ribbons).
+- The list beside the ribbons holds every medal condition, grouped (Ship Combat, Ground Combat, Exploration, Salvage and Engineering, Research, Service), each with its medal's ribbon, name and condition.  The conditions come from `AuroraDB.db` (read-only).
+- To change a medal's ribbon, select the medal, then double-click a ribbon, drag a ribbon onto the medal, or select a ribbon and click **Use Ribbon**.  Select several medals (Ctrl+Click, Shift+Click, or click a group heading) to give them all the same ribbon.
+- The selected medal's ribbon is outlined in gold in the ribbon grid.  Hovering a ribbon lists the medals that use it.
+- Under the list, change the selected medal's **Name**, **Abbreviation**, **Points** and **Multiple Awards**.  **Reset to Default** puts it back.
+- Right-click a medal to copy its ribbon, paste a ribbon onto the selected medals, find its ribbon in the grid, or reset it.  Right-click a group heading to select the group, paste onto it or reset it.
+- **Start Over** goes back to the medals in Aurora's `Medals\medals.csv`.  **Import Medals CSV** and **Export Medals CSV** run across the bottom, under the medal's details.  **Import Medals CSV** loads a medal CSV exported by Aurora or ATM; a line naming several conditions sets that medal for each of them.  **Export Medals CSV** saves the medals in Aurora's format, after warning about any medal whose ribbon is missing from the `Medals` folder (Aurora can't import those).
+- The medals are saved as they are changed, in `ATM\Medals.csv`.  Each medal keeps its file name, so **Randomize** changes the ribbons of the medals in the list just as it does in saved games.  A ribbon that is missing, or a placeholder, is outlined in red.
+- Aurora adds imported medals to the race's own; medals the race already has are not changed.
 
 ![The Flags tab](docs/screenshots/flags.png)
 ![The Medals tab](docs/screenshots/medals.png)

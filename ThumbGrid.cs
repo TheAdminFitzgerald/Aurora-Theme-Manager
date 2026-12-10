@@ -42,6 +42,18 @@ namespace AuroraThemeManager
 
         internal event Action SelectionChanged;
 
+        /// <summary>A picture was double-clicked.</summary>
+        internal event Action<string> FileDoubleClicked;
+
+        /// <summary>Data format of a picture dragged out of the grid (its full path).</summary>
+        internal const string DragFormat = "AuroraThemeManager.ThumbFile";
+
+        /// <summary>Pictures can be dragged out (as <see cref="DragFormat"/>).</summary>
+        internal bool AllowFileDrag;
+
+        private Point dragFrom;
+        private int dragIndex = -1;
+
         public ThumbGrid()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
@@ -116,6 +128,17 @@ namespace AuroraThemeManager
             SelectionChanged?.Invoke();
         }
 
+        /// <summary>Scrolls a picture into view by file name, without selecting it.</summary>
+        internal void ShowFile(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return;
+            int index = files.FindIndex(f => string.Equals(System.IO.Path.GetFileName(f), name, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0)
+                EnsureVisible(index);
+            Invalidate();
+        }
+
         #endregion
 
         #region Layout
@@ -141,22 +164,34 @@ namespace AuroraThemeManager
         }
 
         private float Pitch { get { return cell.Width + Spacing; } }
-        private float RowPitch { get { return cell.Height + Spacing; } }
+        private float RowPitch { get { return cell.Height + RowSpacing; } }
         private int Rows { get { return (files.Count + Columns - 1) / Columns; } }
-        private int VisibleRows { get { return Math.Max(1, (int)((ClientSize.Height - Spacing) / RowPitch)); } }
+
+        /// <summary>The rows that fit whole at the minimum gap: only these are drawn, so none shows cut off.</summary>
+        private int VisibleRows { get { return Math.Max(1, (ClientSize.Height - Gap) / (cell.Height + Gap)); } }
+
+        /// <summary>Gap between rows and at the top and bottom: the height the whole rows leave, shared out evenly.</summary>
+        private float RowSpacing
+        {
+            get
+            {
+                int rows = VisibleRows;
+                return Math.Max(Gap, (ClientSize.Height - rows * cell.Height) / (float)(rows + 1));
+            }
+        }
 
         private Rectangle CellBounds(int index)
         {
             int row = index / Columns - bar.Value;
             int column = index % Columns;
             float spacing = Spacing;
-            return new Rectangle((int)Math.Round(spacing + column * Pitch), (int)Math.Round(spacing + row * RowPitch), cell.Width, cell.Height);
+            return new Rectangle((int)Math.Round(spacing + column * Pitch), (int)Math.Round(RowSpacing + row * RowPitch), cell.Width, cell.Height);
         }
 
         private bool IsVisible(int index)
         {
             int row = index / Columns;
-            return row >= bar.Value && row <= bar.Value + VisibleRows;
+            return row >= bar.Value && row < bar.Value + VisibleRows;
         }
 
         private int IndexAt(Point point)
@@ -165,8 +200,8 @@ namespace AuroraThemeManager
                 return -1;
             float spacing = Spacing;
             int column = (int)Math.Floor((point.X - spacing) / Pitch);
-            int row = (int)Math.Floor((point.Y - spacing) / RowPitch);
-            if (column < 0 || column >= Columns || row < 0)
+            int row = (int)Math.Floor((point.Y - RowSpacing) / RowPitch);
+            if (column < 0 || column >= Columns || row < 0 || row >= VisibleRows)
                 return -1;
             int index = (row + bar.Value) * Columns + column;
             return index < files.Count && CellBounds(index).Contains(point) ? index : -1;
@@ -212,7 +247,7 @@ namespace AuroraThemeManager
                 return;
 
             int first = bar.Value * Columns;
-            int last = Math.Min(files.Count - 1, (bar.Value + VisibleRows + 1) * Columns - 1);
+            int last = Math.Min(files.Count - 1, (bar.Value + VisibleRows) * Columns - 1);   // whole rows only
             for (int i = first; i <= last; i++)
             {
                 Rectangle r = CellBounds(i);
@@ -251,6 +286,20 @@ namespace AuroraThemeManager
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (AllowFileDrag && dragIndex >= 0 && e.Button == MouseButtons.Left)
+            {
+                Size slop = SystemInformation.DragSize;
+                if (Math.Abs(e.X - dragFrom.X) > slop.Width / 2 || Math.Abs(e.Y - dragFrom.Y) > slop.Height / 2)
+                {
+                    string file = files[dragIndex];
+                    dragIndex = -1;
+                    tip.SetToolTip(this, null);
+                    var data = new DataObject();
+                    data.SetData(DragFormat, file);
+                    DoDragDrop(data, DragDropEffects.Copy);
+                    return;
+                }
+            }
             int index = IndexAt(e.Location);
             if (index == hot)
                 return;
@@ -278,6 +327,8 @@ namespace AuroraThemeManager
                 return;
 
             int index = IndexAt(e.Location);
+            dragFrom = e.Location;
+            dragIndex = index;
             Keys modifiers = ModifierKeys;
             if (index < 0)
             {
@@ -306,6 +357,22 @@ namespace AuroraThemeManager
             }
             Invalidate();
             SelectionChanged?.Invoke();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            dragIndex = -1;
+        }
+
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
+            base.OnMouseDoubleClick(e);
+            if (e.Button != MouseButtons.Left)
+                return;
+            int index = IndexAt(e.Location);
+            if (index >= 0)
+                FileDoubleClicked?.Invoke(files[index]);
         }
 
         #endregion

@@ -241,7 +241,7 @@ namespace AuroraThemeManager
             tab.Grid = new ThumbGrid
             {
                 Dock = DockStyle.Fill,
-                BackColor = DesignPanel,
+                BackColor = DesignBackground,   // the window's own background, as the rest of the UI
                 ForeColor = DesignText,
                 TabStop = false,
                 IsMarked = folder.IsPlayerDefault,
@@ -252,8 +252,12 @@ namespace AuroraThemeManager
                         : Path.GetFileName(f),
             };
 
-            // Add Fill before Top so the grid takes the remaining space.
-            tab.Page.Controls.Add(tab.Grid);
+            // Add Fill before Top so the grid takes the remaining space.  Medals put the grid beside the
+            // medal list.
+            if (folder.Folder == "Medals")
+                tab.Page.Controls.Add(BuildMedalAwards(tab, bar));
+            else
+                tab.Page.Controls.Add(tab.Grid);
             tab.Page.Controls.Add(bar);
             tabMain.TabPages.Add(tab.Page);
             WatchFolder(tab);
@@ -331,6 +335,8 @@ namespace AuroraThemeManager
             tab.Shown = FolderState(tab.Folder);
             tab.Grid.SetFiles(files);
             UpdatePlayerDefaultButton(tab);
+            if (tab == medalTab)
+                MedalFolderChanged();
 
             if (!Directory.Exists(tab.Folder.Directory))
             {
@@ -660,6 +666,7 @@ namespace AuroraThemeManager
                 Cursor = Cursors.Default;
             }
 
+            // Medals keep their file names, so they show the shuffled ribbons, as saved games do.
             LoadImageTab(tab);
         }
 

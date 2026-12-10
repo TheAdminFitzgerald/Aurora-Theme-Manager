@@ -69,6 +69,10 @@
     <Compile Include="EventColourGrid.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Medals.cs" />
+    <Compile Include="MedalConditionList.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Settings.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -90,6 +94,9 @@
     <Compile Include="Settings.Events.cs">
       <DependentUpon>Settings.cs</DependentUpon>
     </Compile>
+    <Compile Include="Settings.Medals.cs">
+      <DependentUpon>Settings.cs</DependentUpon>
+    </Compile>
     <Compile Include="PreviewForm.cs" />
     <Compile Include="ThemePreview.cs">
       <SubType>Component</SubType>
@@ -108,6 +115,8 @@
     <EmbeddedResource Include="Resources/Themes/*.xml" LogicalName="AuroraThemeManager.Resources.Themes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources/Events/EventTypes.csv" LogicalName="AuroraThemeManager.Resources.Events.EventTypes.csv" />
     <EmbeddedResource Include="Resources/Events/DesignSample.csv" LogicalName="AuroraThemeManager.Resources.Events.DesignSample.csv" />
+    <EmbeddedResource Include="Resources/Medals/MedalConditions.csv" LogicalName="AuroraThemeManager.Resources.Medals.MedalConditions.csv" />
+    <EmbeddedResource Include="Resources/Medals/DefaultMedals.csv" LogicalName="AuroraThemeManager.Resources.Medals.DefaultMedals.csv" />
     <EmbeddedResource Include="Settings.resx" />
   </ItemGroup>
 
