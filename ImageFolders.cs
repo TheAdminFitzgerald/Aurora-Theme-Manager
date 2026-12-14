@@ -25,6 +25,15 @@ namespace AuroraThemeManager
         public string DefaultPrefix;
         public int DefaultDigits;
 
+        /// <summary>New images always use DefaultPrefix and DefaultDigits, whatever the existing names are.</summary>
+        public bool FixedNaming;
+
+        /// <summary>
+        /// An import whose name is only digits (Aurora's own ribbons: 123.png) keeps it, when free; other names are
+        /// numbered as usual.  Medals.
+        /// </summary>
+        public bool KeepNumericNames;
+
         /// <summary>Type imports are converted to; null (Medals) keeps each import's own type.</summary>
         public string ShippedExtension;
 
@@ -52,7 +61,7 @@ namespace AuroraThemeManager
         public int Columns;
 
         /// <summary>Fixed thumbnail size, or empty to size from the images.</summary>
-        public System.Drawing.Size FixedCell;
+        public Size FixedCell;
 
         /// <summary>Table.Column pairs holding this folder's file names in saved games.</summary>
         public string[] SavedColumns = new string[0];
@@ -67,17 +76,17 @@ namespace AuroraThemeManager
             },
             new ImageFolder
             {
-                Title = "Medals", Folder = "Medals", DefaultPrefix = "", DefaultDigits = 0, CanRandomize = true,
-                // Medal ribbons are 105x30; shown at native size.
-                FixedCell = new System.Drawing.Size(105, 30),
-                SavedColumns = new[] { "FCT_RaceMedals.MedalFileName" },
-            },
-            new ImageFolder
-            {
                 Title = "Races", Folder = "Races", DefaultPrefix = "race", DefaultDigits = 3, ShippedExtension = ".bmp", CanRandomize = true,
                 PlayerDefault = "race327.bmp",
                 FixedNames = new[] { "race327.bmp", "race087.bmp", "race156.bmp", "race356.bmp", "race028.bmp" },
                 SavedColumns = new[] { "FCT_Species.RacePic" },
+            },
+            new ImageFolder
+            {
+                Title = "Medals", Folder = "Medals", DefaultPrefix = "", DefaultDigits = 0, FixedNaming = true, KeepNumericNames = true, CanRandomize = true,
+                // Medal ribbons are 105x30; shown at native size.
+                FixedCell = new Size(105, 30),
+                SavedColumns = new[] { "FCT_RaceMedals.MedalFileName" },
             },
             new ImageFolder
             {
@@ -199,6 +208,10 @@ namespace AuroraThemeManager
         /// </summary>
         public Naming DetectNaming()
         {
+            // Medals: imports are bare numbers (1.png, 2.png...), as Aurora's own ribbons are.
+            if (FixedNaming)
+                return new Naming { Prefix = DefaultPrefix, Digits = DefaultDigits };
+
             var numbered = Images()
                 .Select(f => Numbered.Match(Path.GetFileNameWithoutExtension(f)))
                 .Where(m => m.Success)
@@ -256,6 +269,29 @@ namespace AuroraThemeManager
             HashSet<int> used = UsedNumbers(naming);
             var added = new List<string>();
             int next = 1;
+            sources = sources.ToList();
+            // Medals: numbers kept by numbered imports are not given to the others in the same import.
+            if (KeepNumericNames)
+                foreach (string source in sources.Where(IsNumericName))
+                {
+                    int number;
+                    if (int.TryParse(Path.GetFileNameWithoutExtension(source), out number))
+                        used.Add(number);
+                }
+
+            // Medals: imports overwrite placeholders. A numbered import takes its own name's; the others take the rest,
+            // lowest number first, before any new number is used.
+            var open = new List<string>();
+            if (KeepNumericNames && System.IO.Directory.Exists(Directory))
+            {
+                var claimed = new HashSet<string>(sources.Where(IsNumericName).Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase);
+                open = Images().Where(Placeholders.Is)
+                    .Where(f => !claimed.Contains(Path.GetFileNameWithoutExtension(f)))
+                    .OrderBy(f => IsNumericName(f) ? 0 : 1)
+                    .ThenBy(f => { int n; return int.TryParse(Path.GetFileNameWithoutExtension(f), out n) ? n : int.MaxValue; })
+                    .ThenBy(f => f, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
 
             foreach (string source in sources)
             {
@@ -268,9 +304,43 @@ namespace AuroraThemeManager
                     using (var stream = new MemoryStream(File.ReadAllBytes(source)))
                     using (Image image = Image.FromStream(stream))
                     {
-                        while (used.Contains(next))
-                            next++;
-                        string target = Path.Combine(Directory, naming.Name(next, extension));
+                        // A numeric name is kept as it is; any other is given the next free number.
+                        string own = Path.GetFileNameWithoutExtension(source);
+                        string kept = KeepNumericNames && IsNumericName(source)
+                            ? Path.Combine(Directory, own + extension.ToLowerInvariant()) : null;
+                        // A placeholder holding the name gives way: the import is the image the name stood for.
+                        bool placeholder = kept != null && File.Exists(kept) && Placeholders.Is(kept)
+                            && !added.Contains(Path.GetFileName(kept), StringComparer.OrdinalIgnoreCase);
+                        bool keep = kept != null && (placeholder || !File.Exists(kept)) && !added.Contains(Path.GetFileName(kept), StringComparer.OrdinalIgnoreCase);
+                        if (kept != null && !keep)
+                            Log.Info(Title + ": " + Path.GetFileName(kept) + " is taken; numbering " + source + " instead");
+                        string target;
+                        bool numbered = false;
+                        if (keep)
+                        {
+                            target = kept;
+                            open.RemoveAll(f => string.Equals(f, kept, StringComparison.OrdinalIgnoreCase));
+                        }
+                        else if (open.Count > 0)
+                        {
+                            // Overwrite the next placeholder, in its own name and type (saved games ask for that name).
+                            target = open[0];
+                            open.RemoveAt(0);
+                            extension = Path.GetExtension(target);
+                            placeholder = true;
+                        }
+                        else
+                        {
+                            while (used.Contains(next))
+                                next++;
+                            target = Path.Combine(Directory, naming.Name(next, extension));
+                            numbered = true;
+                        }
+                        if (placeholder)
+                        {
+                            File.Delete(target);
+                            Log.Info(Title + ": " + Path.GetFileName(target) + " was a placeholder; " + source + " takes its place");
+                        }
                         if (File.Exists(target))
                             throw new IOException(Path.GetFileName(target) + " already exists");
 
@@ -280,7 +350,8 @@ namespace AuroraThemeManager
                         else
                             File.Copy(source, target, false);
 
-                        used.Add(next);
+                        if (numbered)
+                            used.Add(next);
                         added.Add(Path.GetFileName(target));
                         Log.Info(Title + ": " + (converted ? "converted " : "imported ") + source + " as " + Path.GetFileName(target));
                     }
@@ -292,6 +363,13 @@ namespace AuroraThemeManager
                 }
             }
             return added;
+        }
+
+        /// <summary>Whether the file's name, without its extension, is only digits (Aurora's ribbons: 123.png).</summary>
+        internal static bool IsNumericName(string file)
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            return name.Length > 0 && name.All(ch => ch >= '0' && ch <= '9');
         }
 
         /// <summary>Whether the data is already the extension's type (.jpeg copies as .jpg without recompressing).</summary>
@@ -380,7 +458,7 @@ namespace AuroraThemeManager
         public bool CanBePlayerDefault(string file)
         {
             return PlayerDefault != null && !IsPlayerDefault(file)
-                && string.Equals(Path.GetExtension(file), Path.GetExtension(PlayerDefault), StringComparison.OrdinalIgnoreCase);
+                && SameExtension(Path.GetExtension(file), Path.GetExtension(PlayerDefault));
         }
 
         /// <summary>
@@ -398,7 +476,7 @@ namespace AuroraThemeManager
             {
                 string name = Path.GetFileName(file);
                 string spare = IsRequired(file, saved) ? Spares(new[] { file }, saved).FirstOrDefault(f =>
-                    string.Equals(Path.GetExtension(f), Path.GetExtension(file), StringComparison.OrdinalIgnoreCase)) : null;
+                    SameExtension(Path.GetExtension(f), Path.GetExtension(file))) : null;
 
                 File.Move(file, target);
                 Log.Info(Title + ": renamed " + name + " to " + PlayerDefault + ", the player default");
@@ -517,9 +595,44 @@ namespace AuroraThemeManager
 
         private void MakePlaceholder(string target, Size size)
         {
+            // Scott: medals get a new ribbon from the Medal Generator, not the PLACEHOLDER picture; it is a medal like
+            // any other, so it isn't noted as a placeholder.
+            if (Folder == "Medals" && Path.GetExtension(target).Equals(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    File.WriteAllBytes(target, GeneratedMedal(size.Width));
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(Title + ": could not generate a ribbon for " + Path.GetFileName(target) + ", so it gets a placeholder: " + ex.Message);
+                }
+            }
             using (Bitmap image = Placeholder(size))
                 Save(image, target, Path.GetExtension(target));
             Placeholders.Remember(target);
+        }
+
+        /// <summary>
+        /// A random ribbon from the Medal Generator with its current options, as PNG bytes `width` wide (110 if outside
+        /// 60 to 240).
+        /// </summary>
+        internal static byte[] GeneratedMedal(int width)
+        {
+            var settings = AuroraMedalGenerator.Settings.Load();
+            var data = AuroraMedalGenerator.StyleData.Instance;
+            var options = new AuroraMedalGenerator.GeneratorOptions
+            {
+                SymmetricOnly = settings.SymmetricOnly, Diagonals = settings.Diagonals, Horizontals = settings.Horizontals,
+                Dashes = settings.Dashes,
+            };
+            var ribbon = AuroraMedalGenerator.RibbonCode.Canonical(
+                new AuroraMedalGenerator.Generator(data).Generate(new Random().Next(), options), data);
+            return AuroraMedalGenerator.Exporter.Bytes(ribbon, new AuroraMedalGenerator.RenderOptions
+            {
+                Width = width >= 60 && width <= 240 ? width : 110, Weave = settings.Weave, Border = settings.Border,
+            });
         }
 
         private static int NumberOf(string file, Naming naming)
@@ -750,11 +863,14 @@ namespace AuroraThemeManager
                 return 0;
 
             List<string> spares = Spares(placeholders, saved);
+            // Medals: a numbered ribbon keeps its name, so it never takes a placeholder's.
+            if (KeepNumericNames)
+                spares.RemoveAll(IsNumericName);
             int replaced = 0;
             // Required names first, so they get the real images.
             foreach (string placeholder in placeholders.OrderByDescending(f => IsRequired(f, saved)).ThenBy(f => f, StringComparer.OrdinalIgnoreCase))
             {
-                string spare = spares.FirstOrDefault(f => string.Equals(Path.GetExtension(f), Path.GetExtension(placeholder), StringComparison.OrdinalIgnoreCase));
+                string spare = spares.FirstOrDefault(f => SameExtension(Path.GetExtension(f), Path.GetExtension(placeholder)));
                 if (spare == null)
                     continue;
                 spares.Remove(spare);

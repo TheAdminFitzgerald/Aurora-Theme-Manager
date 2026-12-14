@@ -27,11 +27,11 @@ namespace AuroraThemeManager
             eventGrid.CellMenu += ShowEventMenu;
             eventGrid.HeadingMenu += ShowEventHeadingMenu;
 
-            tips.SetToolTip(btnEventsScratch, "Give every event the theme's text colour on its background colour.");
-            tips.SetToolTip(btnEventsImport, "Load event colours from a CSV exported by Aurora's Events window (or by ATM).");
-            tips.SetToolTip(btnEventsExport, "Save the event colours as a CSV to import with Import Colours in Aurora's Events window.");
-            tips.SetToolTip(btnEventsForeground, "Change the text colour of the selected events.\nClick an event to select it, Ctrl+Click to add or remove one, Shift+Click for a range.");
-            tips.SetToolTip(btnEventsBackground, "Change the background colour of the selected events.\nClick an event to select it, Ctrl+Click to add or remove one, Shift+Click for a range.");
+            tips.SetToolTip(btnEventsScratch, "Give every event the theme's text color on its background color.");
+            tips.SetToolTip(btnEventsImport, "Load event colors from a CSV exported by Aurora's Events window (or by ATM).");
+            tips.SetToolTip(btnEventsExport, "Save the event colors as a CSV to import with Import Colours in Aurora's Events window.");
+            tips.SetToolTip(btnEventsForeground, "Change the text color of the selected events.\nClick to select, Ctrl+Click to add or remove, Shift+Click for a range.");
+            tips.SetToolTip(btnEventsBackground, "Change the background color of the selected events.\nClick to select, Ctrl+Click to add or remove, Shift+Click for a range.");
 
 #if DEBUG
             Shown += (s, e) => DebugScreenshot();
@@ -126,7 +126,7 @@ namespace AuroraThemeManager
         private void StartEventsFromScratch(bool ask)
         {
             if (ask && MessageBox.Show(this,
-                    "Give every event the theme's text colour on the theme's background colour?\n\nThe current event colours are lost unless you export them first.",
+                    "Give every event the theme's text and background colors?\n\nExport first to keep the current event colors.",
                     "Start From Scratch", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
                 return;
             eventColours.Fill(eventTypes, EventDefaultText, EventDefaultBack);
@@ -137,7 +137,7 @@ namespace AuroraThemeManager
         {
             using (var dialog = new OpenFileDialog
             {
-                Title = "Import Event Colours",
+                Title = "Import Event Colors",
                 Filter = "CSV file (*.csv)|*.csv|All files (*.*)|*.*",
                 InitialDirectory = AuroraConfig.GameDirectory(),
             })
@@ -151,32 +151,32 @@ namespace AuroraThemeManager
                     int known = eventTypes.Count(t => read.Get(t.Id) != null);
                     if (known == 0)
                     {
-                        MessageBox.Show(this, "No event colours were found in " + Path.GetFileName(dialog.FileName)
-                            + ".\n\nEach line should be: event type ID, background colour, text colour.",
-                            "Import Event Colours", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, "No event colors were found in " + Path.GetFileName(dialog.FileName)
+                            + ".\n\nEach line should be: event type ID, background color, text color.",
+                            "Import Event Colors", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
                     CopyEventColours(read);
                     int filled = FillMissingEventColours();
                     EventColoursChanged();
-                    Log.Info("Events: imported " + known + " event colours from " + dialog.FileName
-                        + (filled > 0 ? "; " + filled + " not in the file use the theme's colours" : "")
+                    Log.Info("Events: imported " + known + " event colors from " + dialog.FileName
+                        + (filled > 0 ? "; " + filled + " not in the file use the theme's colors" : "")
                         + (skipped > 0 ? "; skipped " + skipped + " unreadable lines" : ""));
                     if (filled > 0 || skipped > 0)
                     {
-                        string note = "Imported " + known + " event colours.";
+                        string note = "Imported " + known + " event colors.";
                         if (filled > 0)
-                            note += "\n\n" + filled + " event types were not in the file and use the theme's colours.";
+                            note += "\n\n" + filled + " event types were not in the file and use the theme's colors.";
                         if (skipped > 0)
                             note += "\n\n" + skipped + " lines could not be read and were skipped.";
-                        MessageBox.Show(this, note, "Import Event Colours", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(this, note, "Import Event Colors", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Events: could not import " + dialog.FileName + ": " + ex.Message);
                     MessageBox.Show(this, "Could not read " + dialog.FileName + ":\n" + ex.Message,
-                        "Import Event Colours", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "Import Event Colors", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -185,10 +185,10 @@ namespace AuroraThemeManager
         {
             using (var dialog = new SaveFileDialog
             {
-                Title = "Export Event Colours",
+                Title = "Export Event Colors",
                 Filter = "CSV file (*.csv)|*.csv|All files (*.*)|*.*",
                 InitialDirectory = AuroraConfig.GameDirectory(),
-                FileName = "Event Colours.csv",
+                FileName = "Event Colors.csv",
                 OverwritePrompt = true,
             })
             {
@@ -197,15 +197,15 @@ namespace AuroraThemeManager
                 try
                 {
                     eventColours.Write(dialog.FileName);
-                    Log.Info("Events: exported " + eventColours.Count + " event colours to " + dialog.FileName);
-                    MessageBox.Show(this, "Saved " + eventColours.Count + " event colours to " + dialog.FileName + ".",
-                        "Export Event Colours", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Log.Info("Events: exported " + eventColours.Count + " event colors to " + dialog.FileName);
+                    MessageBox.Show(this, "Saved " + eventColours.Count + " event colors to " + dialog.FileName + ".",
+                        "Export Event Colors", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Events: could not export " + dialog.FileName + ": " + ex.Message);
                     MessageBox.Show(this, "Could not save " + dialog.FileName + ":\n" + ex.Message,
-                        "Export Event Colours", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "Export Event Colors", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -246,7 +246,7 @@ namespace AuroraThemeManager
         private void ShowEventMenu(EventType type, Point at)
         {
             var menu = ThemedMenu();
-            menu.Items.Add("Copy Colours", null, (s, e) =>
+            menu.Items.Add("Copy Colors", null, (s, e) =>
             {
                 EventColour c = eventColours.Get(type.Id);
                 if (c != null)
@@ -254,14 +254,14 @@ namespace AuroraThemeManager
             });
             List<EventType> targets = eventGrid.SelectedTypes;
             string onto = targets.Count > 1 ? " to " + targets.Count + " Selected Events" : "";
-            ToolStripItem paste = menu.Items.Add("Paste Colours" + onto, null, (s, e) =>
+            ToolStripItem paste = menu.Items.Add("Paste Colors" + onto, null, (s, e) =>
             {
                 foreach (EventType t in targets)
                     eventColours.Set(t.Id, copiedEventColour.Text, copiedEventColour.Back);
                 EventColoursChanged();
             });
             paste.Enabled = copiedEventColour != null;
-            ToolStripItem pasteCategory = menu.Items.Add("Paste Colours to All " + type.Category.Name, null, (s, e) =>
+            ToolStripItem pasteCategory = menu.Items.Add("Paste Colors to All " + type.Category.Name, null, (s, e) =>
             {
                 foreach (EventType t in eventTypes.Where(t => t.Category == type.Category))
                     eventColours.Set(t.Id, copiedEventColour.Text, copiedEventColour.Back);
@@ -269,7 +269,7 @@ namespace AuroraThemeManager
             });
             pasteCategory.Enabled = copiedEventColour != null;
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Reset" + (targets.Count > 1 ? " " + targets.Count + " Selected Events" : "") + " to Theme Colours", null, (s, e) =>
+            menu.Items.Add("Reset" + (targets.Count > 1 ? " " + targets.Count + " Selected Events" : "") + " to Theme Colors", null, (s, e) =>
             {
                 foreach (EventType t in targets)
                     eventColours.Set(t.Id, EventDefaultText, EventDefaultBack);
@@ -285,14 +285,14 @@ namespace AuroraThemeManager
             menu.Items.Add("Select All " + category.Name, null, (s, e) => eventGrid.Select(types, false));
             menu.Items.Add("Add " + category.Name + " to Selection", null, (s, e) => eventGrid.Select(types, true));
             menu.Items.Add(new ToolStripSeparator());
-            ToolStripItem paste = menu.Items.Add("Paste Colours to All " + category.Name, null, (s, e) =>
+            ToolStripItem paste = menu.Items.Add("Paste Colors to All " + category.Name, null, (s, e) =>
             {
                 foreach (EventType t in eventTypes.Where(t => t.Category == category))
                     eventColours.Set(t.Id, copiedEventColour.Text, copiedEventColour.Back);
                 EventColoursChanged();
             });
             paste.Enabled = copiedEventColour != null;
-            menu.Items.Add("Reset All " + category.Name + " to Theme Colours", null, (s, e) =>
+            menu.Items.Add("Reset All " + category.Name + " to Theme Colors", null, (s, e) =>
             {
                 foreach (EventType t in eventTypes.Where(t => t.Category == category))
                     eventColours.Set(t.Id, EventDefaultText, EventDefaultBack);

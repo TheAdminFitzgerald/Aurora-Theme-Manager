@@ -20,6 +20,52 @@ namespace AuroraThemeManager
 
         private readonly VScrollBar bar = new VScrollBar { Dock = DockStyle.Right };
         private readonly ToolTip tip = new ToolTip();
+        private ZoomTip zoomTip;
+
+        /// <summary>
+        /// Rows a fixed PackedRowGap apart, the leftover height at the bottom (Scott: Available Medals); the columns are
+        /// spread evenly across the width either way. Otherwise the leftover height is shared out evenly between rows.
+        /// </summary>
+        internal bool Packed;
+
+        /// <summary>The gap between rows (and above the first) when Packed (Scott: about 5 px).</summary>
+        internal const int PackedRowGap = 5;
+
+        /// <summary>The tooltip shows the picture at 200% above its text (Scott: Available Medals).</summary>
+        internal bool ZoomPreview
+        {
+            get { return zoomTip != null; }
+            set
+            {
+                if (value == ZoomPreview)
+                    return;
+                tip.SetToolTip(this, null);
+                if (value)
+                    zoomTip = new ZoomTip(this);
+                else
+                {
+                    zoomTip.Dispose();
+                    zoomTip = null;
+                }
+            }
+        }
+
+        private void ShowTip(int index)
+        {
+            if (zoomTip != null)
+            {
+                if (index >= 0)
+                    zoomTip.Set(files[index], TipFor(files[index]));
+                else
+                    zoomTip.Hide();
+            }
+            else
+            {
+                if (index < 0)
+                    tip.Hide(this);
+                tip.SetToolTip(this, index >= 0 ? TipFor(files[index]) : null);
+            }
+        }
 
         private List<string> files = new List<string>();
         private Bitmap[] thumbs = new Bitmap[0];
@@ -41,6 +87,21 @@ namespace AuroraThemeManager
         internal Func<string, string> TipFor = f => System.IO.Path.GetFileName(f);
 
         internal event Action SelectionChanged;
+
+        /// <summary>A picture was double-clicked.</summary>
+        internal event Action<string> FileDoubleClicked;
+
+        /// <summary>A picture was right-clicked (it is selected first if it wasn't), at this point in the grid.</summary>
+        internal event Action<string, Point> FileMenu;
+
+        /// <summary>Data format of a picture dragged out of the grid (its full path).</summary>
+        internal const string DragFormat = "AuroraThemeManager.ThumbFile";
+
+        /// <summary>Pictures can be dragged out (as <see cref="DragFormat"/>).</summary>
+        internal bool AllowFileDrag;
+
+        private Point dragFrom;
+        private int dragIndex = -1;
 
         public ThumbGrid()
         {
@@ -66,8 +127,22 @@ namespace AuroraThemeManager
 
         internal IReadOnlyList<string> Files { get { return files; } }
 
+        /// <summary>
+        /// Puts headings over runs of the pictures (Scott: Favorite Medals, Other Medals): each (heading, how many), in the
+        /// pictures' order; a null heading has none. Each heading takes a row of its own. Null for none at all.
+        /// </summary>
+        internal void SetSections(List<KeyValuePair<string, int>> list)
+        {
+            sections = list;
+            layoutColumns = -1;
+            UpdateScrollBar();
+            Invalidate();
+        }
+
         internal void SetFiles(List<string> list)
         {
+            sections = null;
+            layoutColumns = -1;
             foreach (Bitmap old in thumbs)
                 old?.Dispose();
             files = list ?? new List<string>();
@@ -116,6 +191,17 @@ namespace AuroraThemeManager
             SelectionChanged?.Invoke();
         }
 
+        /// <summary>Scrolls a picture into view by file name, without selecting it.</summary>
+        internal void ShowFile(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return;
+            int index = files.FindIndex(f => string.Equals(System.IO.Path.GetFileName(f), name, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0)
+                EnsureVisible(index);
+            Invalidate();
+        }
+
         #endregion
 
         #region Layout
@@ -135,28 +221,109 @@ namespace AuroraThemeManager
         {
             get
             {
+                // Scott: the columns spread evenly across the width, Available Medals' too.
                 int columns = Columns;
                 return Math.Max(Gap, (Usable - columns * cell.Width) / (float)(columns + 1));
             }
         }
 
         private float Pitch { get { return cell.Width + Spacing; } }
-        private float RowPitch { get { return cell.Height + Spacing; } }
-        private int Rows { get { return (files.Count + Columns - 1) / Columns; } }
-        private int VisibleRows { get { return Math.Max(1, (int)((ClientSize.Height - Spacing) / RowPitch)); } }
+        private float RowPitch { get { return cell.Height + RowSpacing; } }
+        private int Rows { get { EnsureLayout(); return rowStart.Length; } }
+
+        // Rows: each a heading (rowStart -1) or pictures rowStart[r] up to rowEnd[r] (exclusive).
+        private List<KeyValuePair<string, int>> sections;
+        private int[] rowStart = new int[0], rowEnd = new int[0], rowOfIndex = new int[0];
+        private string[] rowHeading = new string[0];
+        private int layoutColumns = -1, layoutCount = -1;
+
+        private void EnsureLayout()
+        {
+            int columns = Columns;
+            if (columns == layoutColumns && files.Count == layoutCount)
+                return;
+            layoutColumns = columns;
+            layoutCount = files.Count;
+            var starts = new List<int>();
+            var ends = new List<int>();
+            var headings = new List<string>();
+            var rowOf = new int[files.Count];
+            var runs = sections ?? new List<KeyValuePair<string, int>> { new KeyValuePair<string, int>(null, files.Count) };
+            int at = 0;
+            foreach (var run in runs)
+            {
+                int end = Math.Min(files.Count, at + Math.Max(0, run.Value));
+                if (run.Key != null)
+                {
+                    starts.Add(-1);
+                    ends.Add(-1);
+                    headings.Add(run.Key);
+                }
+                for (int i = at; i < end; i += columns)
+                {
+                    for (int k = i; k < Math.Min(end, i + columns); k++)
+                        rowOf[k] = starts.Count;
+                    starts.Add(i);
+                    ends.Add(Math.Min(end, i + columns));
+                    headings.Add(null);
+                }
+                at = end;
+            }
+            // Any pictures the sections leave out, in plain rows at the end.
+            for (int i = at; i < files.Count; i += columns)
+            {
+                for (int k = i; k < Math.Min(files.Count, i + columns); k++)
+                    rowOf[k] = starts.Count;
+                starts.Add(i);
+                ends.Add(Math.Min(files.Count, i + columns));
+                headings.Add(null);
+            }
+            rowStart = starts.ToArray();
+            rowEnd = ends.ToArray();
+            rowHeading = headings.ToArray();
+            rowOfIndex = rowOf;
+        }
+
+        private int RowOf(int index)
+        {
+            EnsureLayout();
+            return index >= 0 && index < rowOfIndex.Length ? rowOfIndex[index] : 0;
+        }
+
+        /// <summary>The rows that fit whole at the minimum (or Packed) gap: only these are drawn, so none shows cut off.</summary>
+        private int VisibleRows
+        {
+            get
+            {
+                int gap = Packed ? PackedRowGap : Gap;
+                return Math.Max(1, (ClientSize.Height - gap) / (cell.Height + gap));
+            }
+        }
+
+        /// <summary>Gap between rows and at the top and bottom: the height the whole rows leave, shared out evenly.</summary>
+        private float RowSpacing
+        {
+            get
+            {
+                if (Packed)
+                    return PackedRowGap;
+                int rows = VisibleRows;
+                return Math.Max(Gap, (ClientSize.Height - rows * cell.Height) / (float)(rows + 1));
+            }
+        }
 
         private Rectangle CellBounds(int index)
         {
-            int row = index / Columns - bar.Value;
-            int column = index % Columns;
+            int row = RowOf(index) - bar.Value;
+            int column = index - rowStart[RowOf(index)];
             float spacing = Spacing;
-            return new Rectangle((int)Math.Round(spacing + column * Pitch), (int)Math.Round(spacing + row * RowPitch), cell.Width, cell.Height);
+            return new Rectangle((int)Math.Round(spacing + column * Pitch), (int)Math.Round(RowSpacing + row * RowPitch), cell.Width, cell.Height);
         }
 
         private bool IsVisible(int index)
         {
-            int row = index / Columns;
-            return row >= bar.Value && row <= bar.Value + VisibleRows;
+            int row = RowOf(index);
+            return row >= bar.Value && row < bar.Value + VisibleRows;
         }
 
         private int IndexAt(Point point)
@@ -165,11 +332,15 @@ namespace AuroraThemeManager
                 return -1;
             float spacing = Spacing;
             int column = (int)Math.Floor((point.X - spacing) / Pitch);
-            int row = (int)Math.Floor((point.Y - spacing) / RowPitch);
-            if (column < 0 || column >= Columns || row < 0)
+            int row = (int)Math.Floor((point.Y - RowSpacing) / RowPitch);
+            if (column < 0 || column >= Columns || row < 0 || row >= VisibleRows)
                 return -1;
-            int index = (row + bar.Value) * Columns + column;
-            return index < files.Count && CellBounds(index).Contains(point) ? index : -1;
+            EnsureLayout();
+            int r = row + bar.Value;
+            if (r >= rowStart.Length || rowStart[r] < 0)
+                return -1;
+            int index = rowStart[r] + column;
+            return index < rowEnd[r] && CellBounds(index).Contains(point) ? index : -1;
         }
 
         private void UpdateScrollBar()
@@ -186,8 +357,11 @@ namespace AuroraThemeManager
 
         private void EnsureVisible(int index)
         {
-            int row = index / Columns;
+            int row = RowOf(index);
             int top = bar.Value;
+            // A section's first row brings its heading with it.
+            if (row > 0 && rowStart[row - 1] < 0)
+                row--;
             if (row < top)
                 top = row;
             else if (row >= top + VisibleRows)
@@ -211,8 +385,18 @@ namespace AuroraThemeManager
             if (files.Count == 0)
                 return;
 
-            int first = bar.Value * Columns;
-            int last = Math.Min(files.Count - 1, (bar.Value + VisibleRows + 1) * Columns - 1);
+            EnsureLayout();
+            int lastRow = Math.Min(rowStart.Length, bar.Value + VisibleRows) - 1;   // whole rows only
+            for (int row = bar.Value; row <= lastRow; row++)
+                if (rowStart[row] < 0)
+                    DrawHeading(e.Graphics, rowHeading[row], row - bar.Value);
+            int first = files.Count, last = -1;
+            for (int row = bar.Value; row <= lastRow; row++)
+                if (rowStart[row] >= 0)
+                {
+                    first = Math.Min(first, rowStart[row]);
+                    last = Math.Max(last, rowEnd[row] - 1);
+                }
             for (int i = first; i <= last; i++)
             {
                 Rectangle r = CellBounds(i);
@@ -244,6 +428,25 @@ namespace AuroraThemeManager
             }
         }
 
+        /// <summary>A heading row (Scott: Favorite Medals, Other Medals): its text in bold, a line to the right of it.</summary>
+        private void DrawHeading(Graphics g, string text, int visibleRow)
+        {
+            float top = RowSpacing + visibleRow * RowPitch;
+            var band = new RectangleF(Spacing, top, Math.Max(0, Usable - 2 * Spacing), cell.Height);
+            using (var font = new Font(Font, FontStyle.Bold))
+            using (var brush = new SolidBrush(ForeColor))
+            using (var pen = new Pen(Color.FromArgb(110, ForeColor), 1f))
+            {
+                SizeF size = g.MeasureString(text, font);
+                float y = band.Y + (band.Height - size.Height) / 2f;
+                g.DrawString(text, font, brush, band.X, y);
+                float lineY = (float)Math.Round(band.Y + band.Height / 2f) + 0.5f;
+                float x = band.X + size.Width + 6;
+                if (x < band.Right)
+                    g.DrawLine(pen, x, lineY, band.Right, lineY);
+            }
+        }
+
         #endregion
 
         #region Mouse
@@ -251,6 +454,20 @@ namespace AuroraThemeManager
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (AllowFileDrag && dragIndex >= 0 && e.Button == MouseButtons.Left)
+            {
+                Size slop = SystemInformation.DragSize;
+                if (Math.Abs(e.X - dragFrom.X) > slop.Width / 2 || Math.Abs(e.Y - dragFrom.Y) > slop.Height / 2)
+                {
+                    string file = files[dragIndex];
+                    dragIndex = -1;
+                    ShowTip(-1);
+                    var data = new DataObject();
+                    data.SetData(DragFormat, file);
+                    DoDragDrop(data, DragDropEffects.Copy);
+                    return;
+                }
+            }
             int index = IndexAt(e.Location);
             if (index == hot)
                 return;
@@ -258,7 +475,7 @@ namespace AuroraThemeManager
             hot = index;
             if (old >= 0 && old < files.Count) Invalidate(Inflate(CellBounds(old)));
             if (hot >= 0) Invalidate(Inflate(CellBounds(hot)));
-            tip.SetToolTip(this, hot >= 0 ? TipFor(files[hot]) : null);
+            ShowTip(hot);
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -267,17 +484,21 @@ namespace AuroraThemeManager
             if (hot >= 0 && hot < files.Count)
                 Invalidate(Inflate(CellBounds(hot)));
             hot = -1;
-            tip.SetToolTip(this, null);
+            ShowTip(-1);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
             Focus();
+            // Scott: the tooltip mustn't hide the right-click menu. A press hides it until the mouse moves to another picture.
+            ShowTip(-1);
             if (e.Button != MouseButtons.Left)
                 return;
 
             int index = IndexAt(e.Location);
+            dragFrom = e.Location;
+            dragIndex = index;
             Keys modifiers = ModifierKeys;
             if (index < 0)
             {
@@ -308,6 +529,36 @@ namespace AuroraThemeManager
             SelectionChanged?.Invoke();
         }
 
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            dragIndex = -1;
+            if (e.Button != MouseButtons.Right || FileMenu == null)
+                return;
+            int index = IndexAt(e.Location);
+            if (index < 0)
+                return;
+            if (!selected.Contains(index))
+            {
+                selected.Clear();
+                selected.Add(index);
+                anchor = current = index;
+                Invalidate();
+                SelectionChanged?.Invoke();
+            }
+            FileMenu(files[index], e.Location);
+        }
+
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
+            base.OnMouseDoubleClick(e);
+            if (e.Button != MouseButtons.Left)
+                return;
+            int index = IndexAt(e.Location);
+            if (index >= 0)
+                FileDoubleClicked?.Invoke(files[index]);
+        }
+
         #endregion
 
         #region Keyboard
@@ -331,6 +582,26 @@ namespace AuroraThemeManager
         }
 
         /// <summary>Ctrl+A, arrows, Page Up/Down, Home/End; Shift extends from the anchor.</summary>
+        /// <summary>
+        /// The picture `rows` rows up or down in the same column (Scott: up and down stay in the column). Headings and
+        /// rows too short to have that column are passed over; with no such row that way, the nearest one back toward
+        /// `from`, else `from` itself.
+        /// </summary>
+        private int RowStep(int from, int rows)
+        {
+            EnsureLayout();
+            int row = RowOf(from), column = from - rowStart[row], step = Math.Sign(rows);
+            Func<int, bool> has = r => rowStart[r] >= 0 && rowStart[r] + column < rowEnd[r];
+            int target = Math.Max(0, Math.Min(rowStart.Length - 1, row + rows));
+            for (int r = target; r >= 0 && r < rowStart.Length; r += step)
+                if (r != row && has(r))
+                    return rowStart[r] + column;
+            for (int r = target - step; step > 0 ? r > row : r < row; r -= step)
+                if (has(r))
+                    return rowStart[r] + column;
+            return from;
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -351,17 +622,16 @@ namespace AuroraThemeManager
                 return;
             }
 
-            int from = current >= 0 ? current : (anchor >= 0 ? anchor : -1);
-            int columns = Columns, page = Math.Max(1, VisibleRows) * columns;
+            int from = current >= 0 ? current : anchor;
             int to;
             switch (e.KeyCode)
             {
                 case Keys.Left: to = from < 0 ? 0 : from - 1; break;
                 case Keys.Right: to = from < 0 ? 0 : from + 1; break;
-                case Keys.Up: to = from < 0 ? 0 : from - columns; break;
-                case Keys.Down: to = from < 0 ? 0 : from + columns; break;
-                case Keys.PageUp: to = from < 0 ? 0 : from - page; break;
-                case Keys.PageDown: to = from < 0 ? 0 : from + page; break;
+                case Keys.Up: to = from < 0 ? 0 : RowStep(from, -1); break;
+                case Keys.Down: to = from < 0 ? 0 : RowStep(from, 1); break;
+                case Keys.PageUp: to = from < 0 ? 0 : RowStep(from, -Math.Max(1, VisibleRows)); break;
+                case Keys.PageDown: to = from < 0 ? 0 : RowStep(from, Math.Max(1, VisibleRows)); break;
                 case Keys.Home: to = 0; break;
                 case Keys.End: to = files.Count - 1; break;
                 default: return;
@@ -415,6 +685,7 @@ namespace AuroraThemeManager
                 foreach (Bitmap thumb in thumbs)
                     thumb?.Dispose();
                 tip.Dispose();
+                zoomTip?.Dispose();
             }
             base.Dispose(disposing);
         }

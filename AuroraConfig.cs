@@ -487,9 +487,11 @@ namespace AuroraThemeManager
                 text = text.Replace("\n", "\r\n");
             File.WriteAllText(temp, text, new UTF8Encoding(false));
 
+            // One step, so a crash never leaves no AuroraConfig.xml.
             if (File.Exists(Path))
-                File.Delete(Path);
-            File.Move(temp, Path);
+                File.Replace(temp, Path, null);
+            else
+                File.Move(temp, Path);
         }
 
         private static void AddOnOwnLine(XElement parent, XElement element)
@@ -643,7 +645,6 @@ namespace AuroraThemeManager
             text = text.Replace("TacMap", "TacticalMap").Replace("GalMap", "GalacticMap")
                        .Replace("MDPacket", "MassDriverPacket");
             text = CamelBoundary.Replace(text, " ");
-            text = text.Replace("Tactical Map", "Tactical Map");
             return text.Trim();
         }
 

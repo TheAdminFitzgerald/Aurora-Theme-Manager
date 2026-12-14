@@ -48,7 +48,7 @@ namespace AuroraThemeManager
                 using (Stream s = typeof(OOBSymbols).Assembly.GetManifestResourceStream(name))
                 {
                     if (s == null)
-                        Log.Info("OOBSymbols: " + name + " is not embedded");
+                        Log.Error("OOBSymbols: " + name + " is not embedded");
                     else
                         using (var reader = new StreamReader(s, Encoding.UTF8))
                             svg = reader.ReadToEnd();

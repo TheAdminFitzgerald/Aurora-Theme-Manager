@@ -1,0 +1,73 @@
+# MedalConditionID,MeasurementType,DisplayOrder,Description (DIM_MedalCondition, Aurora 3.3.1); used when AuroraDB.db can't be read
+4,4,50,Destroy Hostile Ship
+9,7,100,Destroy 10,000 tons of Military Shipping
+10,7,200,Destroy 25,000 tons of Military Shipping
+40,7,250,Destroy 50,000 tons of Military Shipping
+11,7,300,Destroy 100,000 tons of Military Shipping
+41,7,320,Destroy 250,000 tons of Military Shipping
+5,5,400,Destroy 100,000 tons of Commercial Shipping
+6,5,500,Destroy 250,000 tons of Commercial Shipping
+42,5,550,Destroy 500,000 tons of Commercial Shipping
+7,5,600,Destroy 1,000,000 tons of Commercial Shipping
+43,5,620,Destroy 2,500,000 tons of Commercial Shipping
+15,10,650,Destroy Hostile Ground Unit
+16,10,700,Destroy 1000 tons of Hostile Ground Forces
+44,10,725,Destroy 2500 tons of Hostile Ground Forces
+45,10,750,Destroy 5000 tons of Hostile Ground Forces
+17,10,800,Destroy 10,000 tons of Hostile Ground Forces
+46,10,820,Destroy 25,000 tons of Hostile Ground Forces
+60,10,825,Destroy 100,000 tons of Hostile Ground Forces
+34,18,830,Participate in Combat Drop - Formation
+35,18,840,Participate in Five Combat Drops - Formation
+31,16,850,Capture Hostile Ship in Boarding Combat
+66,16,851,Capture Three Hostile Ships in Boarding Combat
+36,19,860,Participate in Combat Drop - Transport
+37,19,880,Participate in Five Combat Drops - Transport
+8,6,900,Destroy 25 Hostile Missiles
+12,6,1000,Destroy 100 Hostile Missiles
+64,6,1001,Destroy 250 Hostile Missiles
+72,6,1002,Destroy 500 Hostile Missiles
+23,6,1100,Destroy 1000 Hostile Missiles
+67,6,1105,Destroy 2500 Hostile Missiles
+3,3,1200,Survive Ship Destruction
+13,8,1300,Suffer Armour Damage
+14,9,1400,Suffer Internal Damage
+1,1,1500,Discover New Star System
+22,1,1600,Discover 10 New Star Systems
+58,1,1610,Discover 25 New Star Systems
+59,1,1620,Discover 100 New Star Systems
+32,17,1625,Habitable World Discovered
+33,17,1650,Three Habitable Worlds Discovered
+20,12,1700,Discover 10 Jump Points
+68,12,1710,Discover 25 Jump Points
+21,12,1800,Discover 100 Jump Points
+69,11,1890,Discover 50 System Bodies With Minerals
+18,11,1900,Discover 100 System Bodies With Minerals
+65,11,1910,Discover 250 System Bodies With Minerals
+19,11,2000,Discover 1000 System Bodies With Minerals
+47,22,2010,Stabilise 1 Jump Point or Lagrange Point
+48,22,2011,Stabilise 3 Jump Points or Lagrange Points
+49,22,2012,Stabilise 10 Jump Points or Lagrange Points
+71,22,2013,Stabilise 25 Jump Points or Lagrange Points
+50,21,2020,Salvage 25,000 tons (Commercial / 10)
+51,21,2021,Salvage 100,000 tons (Commercial / 10)
+52,21,2022,Salvage 250,000 tons (Commercial / 10)
+2,2,2050,Discover Alien Ruins
+53,2,2051,Discover Three Alien Ruins
+63,2,2052,Discover Ten Alien Ruins
+61,23,2060,Ancient Construct Discovered
+62,23,2061,Three Ancient Constructs Discovered
+70,23,2062,Ten Ancient Constructs Discovered
+26,14,2100,Completed Research Project
+27,14,2200,Completed Five Research Projects
+24,13,2300,Generate 10,000 Research Points
+54,13,2310,Generate 25,000 Research Points
+25,13,2400,Generate 100,000 Research Points
+55,13,2410,Generate 250,000 Research Points
+28,15,2500,Ten Years of Service
+29,15,2600,Twenty Years of Service
+30,15,2700,Thirty Years of Service
+38,20,2800,Recover 10 Abandoned Installations
+56,20,2810,Recover 25 Abandoned Installations
+39,20,2900,Recover 100 Abandoned Installations
+57,20,2910,Recover 250 Abandoned Installations

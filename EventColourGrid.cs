@@ -281,11 +281,6 @@ namespace AuroraThemeManager
             get { return labels.Where(l => selected.Contains(l.Type.Id)).Select(l => l.Type).ToList(); }
         }
 
-        internal bool IsSelected(EventType type)
-        {
-            return selected.Contains(type.Id);
-        }
-
         /// <summary>Replaces the selection with these event types (or adds them).</summary>
         internal void Select(IEnumerable<EventType> types, bool add)
         {

@@ -50,8 +50,6 @@ namespace AuroraThemeManager
 
         private int TopRow { get { return bar.Value; } }
 
-        internal int Count { get { return items.Count; } }
-
         internal void SetItems(List<GameIcon> list)
         {
             items = list ?? new List<GameIcon>();

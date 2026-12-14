@@ -1116,7 +1116,7 @@ namespace AuroraThemeManager
             this.grpOrderOfBattleCharts.Size = new System.Drawing.Size(272, 391);
             this.grpOrderOfBattleCharts.TabIndex = 5;
             this.grpOrderOfBattleCharts.TabStop = false;
-            this.grpOrderOfBattleCharts.Tag = "Order of Battle charts: box colours for unit types";
+            this.grpOrderOfBattleCharts.Tag = "Order of Battle charts: box colors for unit types";
             this.grpOrderOfBattleCharts.Text = "Order of Battle Charts";
             // 
             // lblOrgChartEngineerColour

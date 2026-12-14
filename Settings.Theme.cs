@@ -124,18 +124,46 @@ namespace AuroraThemeManager
                 (int)(color.B + (toward.B - color.B) * amount));
         }
 
-        /// <summary>A context menu in the theme's Background and Standard Text colors.</summary>
+        /// <summary>
+        /// A context menu in the theme's Background and Standard Text colors and the window's font (Scott: a menu otherwise
+        /// keeps the system menu font, and so does each submenu). Items added later get them as the menu opens.
+        /// </summary>
         private ContextMenuStrip ThemedMenu()
         {
             Color back = config.ColorOr("Background", DesignBackground);
             Color text = ThemeText;
-            return new ContextMenuStrip
+            var menu = new ContextMenuStrip
             {
                 BackColor = back,
                 ForeColor = text,
+                Font = Font,
                 ShowImageMargin = false,
                 Renderer = new ThemedMenuRenderer(back, text),
             };
+            menu.Opening += (s, e) => ThemeDropDowns(menu);
+            return menu;
+        }
+
+        /// <summary>Gives the menu's submenus (at every depth) its colors and renderer.</summary>
+        private static void ThemeDropDowns(ToolStrip menu)
+        {
+            foreach (ToolStripItem item in menu.Items)
+            {
+                item.BackColor = menu.BackColor;
+                item.ForeColor = menu.ForeColor;
+                item.Font = menu.Font;
+                var sub = item as ToolStripMenuItem;
+                if (sub == null || !sub.HasDropDownItems)
+                    continue;
+                sub.DropDown.BackColor = menu.BackColor;
+                sub.DropDown.ForeColor = menu.ForeColor;
+                sub.DropDown.Font = menu.Font;
+                sub.DropDown.Renderer = menu.Renderer;
+                // No picture column, except where items have pictures (Scott: the Devices menu shows each device).
+                if (sub.DropDown is ToolStripDropDownMenu dm)
+                    dm.ShowImageMargin = System.Linq.Enumerable.Any(System.Linq.Enumerable.Cast<ToolStripItem>(sub.DropDownItems), i => i.Image != null);
+                ThemeDropDowns(sub.DropDown);
+            }
         }
 
         private sealed class ThemedMenuRenderer : ToolStripProfessionalRenderer

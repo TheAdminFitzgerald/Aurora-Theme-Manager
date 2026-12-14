@@ -11,6 +11,20 @@ namespace AuroraThemeManager
         private const int CDM_SETDEFAULTFOCUS = 0x0400 + 0x51;
         private const int EM_SETSEL = 0x00B1;
         private const int RedEditId = 706;
+        private const int SampleId = 709;
+        private const int DefineCustomId = 719;
+        private const int HueCaptionId = 723;
+        private const int LumCaptionId = 725;
+        private const int ColorCaptionId = 730;
+        private const int SolidCaptionId = 731;
+        private const int GWL_STYLE = -16;
+        private const int SS_TYPEMASK = 0x1F;
+        private const int SS_CENTER = 0x1;
+        private const int SW_HIDE = 0;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
+        private const uint SWP_NOZORDER = 0x0004;
+        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
 
         public string Title { get; set; }
 
@@ -33,13 +47,6 @@ namespace AuroraThemeManager
             }
             return result;
         }
-
-        private const int SampleId = 709;
-        private const int ColorCaptionId = 730;
-        private const int SolidCaptionId = 731;
-        private const int DefineCustomId = 719;
-        private const int HueCaptionId = 723;
-        private const int LumCaptionId = 725;
 
         /// <summary>
         /// The dialog labels the colour sample with two narrow captions, "Color" right-aligned and
@@ -98,17 +105,21 @@ namespace AuroraThemeManager
             return text.ToString();
         }
 
+        private static void FocusRed(IntPtr dialog)
+        {
+            IntPtr red = GetDlgItem(dialog, RedEditId);
+            if (red == IntPtr.Zero)
+                return;
+            SetFocus(red);
+            SendMessage(red, EM_SETSEL, IntPtr.Zero, new IntPtr(-1));
+            PostMessage(red, EM_SETSEL, IntPtr.Zero, new IntPtr(-1));
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT
         {
             public int Left, Top, Right, Bottom;
         }
-
-        private const int GWL_STYLE = -16;
-        private const int SS_TYPEMASK = 0x1F;
-        private const int SS_CENTER = 0x1;
-        private const uint SWP_NOZORDER = 0x0004;
-        private const int SW_HIDE = 0;
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
@@ -130,20 +141,6 @@ namespace AuroraThemeManager
 
         [DllImport("user32.dll")]
         private static extern bool InvalidateRect(IntPtr hWnd, IntPtr rect, bool erase);
-
-        private static void FocusRed(IntPtr dialog)
-        {
-            IntPtr red = GetDlgItem(dialog, RedEditId);
-            if (red == IntPtr.Zero)
-                return;
-            SetFocus(red);
-            SendMessage(red, EM_SETSEL, IntPtr.Zero, new IntPtr(-1));
-            PostMessage(red, EM_SETSEL, IntPtr.Zero, new IntPtr(-1));
-        }
-
-        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
-        private const uint SWP_NOSIZE = 0x0001;
-        private const uint SWP_NOMOVE = 0x0002;
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);

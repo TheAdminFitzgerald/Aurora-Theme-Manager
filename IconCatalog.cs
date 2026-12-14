@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -27,7 +26,6 @@ namespace AuroraThemeManager
         }
 
         public string Key { get { return Author + "/" + Slug; } }
-        public string PageUrl { get { return "https://game-icons.net/1x1/" + Author + "/" + Slug + ".html"; } }
 
         public string SvgUrl { get { return "https://game-icons.net/icons/ffffff/transparent/1x1/" + Author + "/" + Slug + ".svg"; } }
 
@@ -156,7 +154,7 @@ namespace AuroraThemeManager
 
         internal static string GetSvg(GameIcon icon)
         {
-            string cachePath = Path.Combine(CacheDirectory(), icon.Author + "__" + icon.Slug + ".svg");
+            string cachePath = SvgCachePath(icon);
             if (File.Exists(cachePath))
                 return File.ReadAllText(cachePath, Encoding.UTF8);
 

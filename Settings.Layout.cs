@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -346,9 +345,7 @@ namespace AuroraThemeManager
                     swatch.Tag = entry;
                     swatch.Click += Swatch_Click;
                     swatches[entry.Name] = swatch;
-                    string tip = entry.AbsentDefault.HasValue
-                        ? entry.Name + "\nNot in this AuroraConfig.xml yet; added by a later Aurora (3.1.0).  Setting it writes it to the file."
-                        : entry.Name;
+                    string tip = ColorTip(entry);
                     tips.SetToolTip(swatch, tip);
                     if (label != null)
                     {
@@ -374,10 +371,19 @@ namespace AuroraThemeManager
             }
         }
 
+        /// <summary>The setting's name, plus a note for a color added in Aurora 3.1.0 that this file doesn't have yet.</summary>
+        private static string ColorTip(AuroraConfig.ColorEntry entry)
+        {
+            return entry.AbsentDefault.HasValue
+                ? entry.Name + "\nAdded in Aurora 3.1.0; not in this AuroraConfig.xml yet.  Setting it adds it."
+                : entry.Name;
+        }
+
         private void AddColorRow(GroupBox box, AuroraConfig.ColorEntry entry, int y)
         {
             var lbl = NewLabel(StripPrefix(entry.Label) + ":", 6, y, LabelWidth);
-            tips.SetToolTip(lbl, entry.Name);
+            string tip = ColorTip(entry);
+            tips.SetToolTip(lbl, tip);
 
             int x = 6 + LabelWidth + 4;
             var swatch = new Button
@@ -390,7 +396,7 @@ namespace AuroraThemeManager
                 Font = new Font("Consolas", 7f)
             };
             swatch.Click += Swatch_Click;
-            tips.SetToolTip(swatch, entry.Name);
+            tips.SetToolTip(swatch, tip);
             swatches[entry.Name] = swatch;
             colorCaptions[entry.Name] = lbl.Text;
             box.Controls.Add(lbl);
@@ -764,7 +770,7 @@ namespace AuroraThemeManager
             bool missing = !known && !string.IsNullOrEmpty(current);
             string tip = FontTip;
             if (missing)
-                tip = "The font named in AuroraConfig.xml, " + current + ", is not installed, so Aurora will fall back to\nanother font.  Pick an installed one.\n\n" + tip;
+                tip = current + " (from AuroraConfig.xml) is not installed, so Aurora will use\nanother font.  Pick an installed one.\n\n" + tip;
             lblFontNote.ForeColor = missing ? Color.Salmon : ThemeText;
             foreach (Control c in new Control[] { lblFontNote, cboFont, lblFontSample, lblFontNote.Parent })
                 if (c != null) tips.SetToolTip(c, tip);

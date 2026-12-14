@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 
 namespace AuroraThemeManager
 {
@@ -26,10 +27,9 @@ namespace AuroraThemeManager
         }
 
         /// <summary>
-        /// A small illustrative drawing surface for the map previews.  Positions are given in percent of
-        /// the pane and sizes in units of one percent of its shorter side, so a scene keeps its shape at
-        /// any window size.  Every shape is also registered as a hit area from its own outline or fill,
-        /// so hovering or clicking anything drawn finds the color it was drawn in.
+        /// Drawing surface for the map previews.  Positions are percent of the pane, sizes are units of
+        /// one percent of its shorter side, so scenes keep their shape.  Every shape registers a hit area
+        /// from its own outline or fill.
         /// </summary>
         private sealed class MapCanvas
         {
@@ -131,11 +131,11 @@ namespace AuroraThemeManager
                 }
             }
 
-            /// <summary>A bold letter X centred on the point, sized to stand a little taller than a marker.</summary>
+            /// <summary>Bold text centred on the point, a little taller than a marker.</summary>
             internal RectangleF Symbol(PointF p, string text, float scale, string color, Color fallback, string title, string tip)
             {
                 float height = U(MarkSize) * scale;
-                using (var bold = new Font(System.Drawing.SystemFonts.DefaultFont.FontFamily, height, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var bold = new Font(SystemFonts.DefaultFont.FontFamily, height, FontStyle.Bold, GraphicsUnit.Pixel))
                 using (var brush = new SolidBrush(owner.ColorOf(color, fallback)))
                 using (var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 {
@@ -216,10 +216,7 @@ namespace AuroraThemeManager
                 }
             }
 
-            /// <summary>
-            /// Writes text beside a point, clear of anything of the given radius drawn there, and returns
-            /// where it went.
-            /// </summary>
+            /// <summary>Writes text beside a point, outside the given clearance radius, and returns its bounds.</summary>
             internal RectangleF Label(string text, PointF anchor, Side side, float clearance, string color, Color fallback, string title, string tip)
             {
                 SizeF size = g.MeasureString(text, font);
@@ -540,9 +537,8 @@ namespace AuroraThemeManager
         /// <summary>A marker dot in the middle of a system with its count beside it, both inside the circle.</summary>
         private void Count(MapCanvas m, PointF p, string color, int count, string title, string tip)
         {
-            var spot = p;
-            m.Marker(spot, Mark.Dot, color, Color.Green, title, tip, 0.8f);
-            m.Label(count.ToString(System.Globalization.CultureInfo.InvariantCulture), spot, Side.Right, m.MarkRadius(0.8f) - m.U(0.4f),
+            m.Marker(p, Mark.Dot, color, Color.Green, title, tip, 0.8f);
+            m.Label(count.ToString(CultureInfo.InvariantCulture), p, Side.Right, m.MarkRadius(0.8f) - m.U(0.4f),
                 "StandardTextColour", Color.White, "Count", "Marker counts.");
         }
 

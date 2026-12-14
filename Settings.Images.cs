@@ -211,15 +211,33 @@ namespace AuroraThemeManager
                 Padding = new Padding(6),
             };
 
-            var bar = new FlowLayoutPanel
+            // The tab's buttons on the left; Backup and Restore at the right.
+            var bar = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = true,
+                ColumnCount = 2,
+                RowCount = 1,
                 BackColor = DesignBackground,
                 Padding = new Padding(0, 0, 0, 6),
+                Margin = Padding.Empty,
             };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            FlowLayoutPanel Buttons()
+            {
+                return new FlowLayoutPanel
+                {
+                    AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false,
+                    BackColor = DesignBackground, Margin = Padding.Empty, Padding = Padding.Empty,
+                };
+            }
+            FlowLayoutPanel left = Buttons(), right = Buttons();
+            left.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+            right.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            bar.Controls.Add(left, 0, 0);
+            bar.Controls.Add(right, 1, 0);
 
             tab.Add = BarButton("Add Image...", 110);
             tab.AddFolder = BarButton("Add Folder...", 110);
@@ -227,21 +245,29 @@ namespace AuroraThemeManager
             tab.Backup = BarButton("Backup", 80);
             tab.Restore = BarButton("Restore", 80);
             tab.PlayerDefault = BarButton("Set Player Default", 130);
-            tab.Delete = BarButton("Delete", 80);
-            bar.Controls.Add(tab.Add);
-            bar.Controls.Add(tab.AddFolder);
-            bar.Controls.Add(tab.Delete);
+            tab.Delete = BarButton("Delete Selected", 120);
+            left.Controls.Add(tab.Add);
+            left.Controls.Add(tab.AddFolder);
+            left.Controls.Add(tab.Delete);
             if (folder.CanRandomize)
-                bar.Controls.Add(tab.Randomize);
+                left.Controls.Add(tab.Randomize);
+            if (folder.Folder == "Medals")
+            {
+                // Scott: the built-in Medal Generator (once AMG.exe), right of Randomize.
+                Button generator = BarButton("Medal Generator", 130);
+                tips.SetToolTip(generator, "Make new ribbons; on closing, the selected ones can be added to Available Medals.");
+                generator.Click += (s, e) => OpenMedalGenerator(tab);
+                left.Controls.Add(generator);
+            }
             if (folder.PlayerDefault != null)
-                bar.Controls.Add(tab.PlayerDefault);
-            bar.Controls.Add(tab.Backup);
-            bar.Controls.Add(tab.Restore);
+                left.Controls.Add(tab.PlayerDefault);
+            right.Controls.Add(tab.Backup);
+            right.Controls.Add(tab.Restore);
 
             tab.Grid = new ThumbGrid
             {
                 Dock = DockStyle.Fill,
-                BackColor = DesignPanel,
+                BackColor = DesignBackground,   // the window's own background, as the rest of the UI
                 ForeColor = DesignText,
                 TabStop = false,
                 IsMarked = folder.IsPlayerDefault,
@@ -252,8 +278,17 @@ namespace AuroraThemeManager
                         : Path.GetFileName(f),
             };
 
-            // Add Fill before Top so the grid takes the remaining space.
-            tab.Page.Controls.Add(tab.Grid);
+            // Add Fill before Top so the grid takes the remaining space; Medals put the grid beside the
+            // medal list.
+            if (folder.Folder == "Medals")
+            {
+                // Scott: Available Medals closer together, with a 200% preview in the tooltip.
+                tab.Grid.Packed = true;
+                tab.Grid.ZoomPreview = true;
+                tab.Page.Controls.Add(BuildMedalAwards(tab));
+            }
+            else
+                tab.Page.Controls.Add(tab.Grid);
             tab.Page.Controls.Add(bar);
             tabMain.TabPages.Add(tab.Page);
             WatchFolder(tab);
@@ -326,11 +361,36 @@ namespace AuroraThemeManager
                 Log.Error(tab.Folder.Title + ": could not make the image names lowercase: " + ex.Message);
             }
 
+            // Scott: medals have generated ribbons, not placeholders; any ATM placeholder left is drawn as a ribbon now.
+            // Scott: unused duplicate medals go before the grid lists them.
+            if (tab == medalTab)
+            {
+                ReplaceMedalPlaceholders();
+                DedupeAvailableMedals();
+            }
+
             // Player default first.
             List<string> files = tab.Folder.Images().OrderBy(f => tab.Folder.IsPlayerDefault(f) ? 0 : 1).ToList();
+            // Scott: Available Medals in number order (1.png, 2.png ... 100.png), not text order (1, 10, 100, 2).
+            if (tab.Folder.Folder == "Medals")
+                files = files.OrderBy(f => tab.Folder.IsPlayerDefault(f) ? 0 : 1)
+                    .ThenBy(f => Path.GetFileNameWithoutExtension(f), NaturalOrder.Instance).ToList();
+            // Scott: the favorite medals (Extra Graphics\Medals\Favorites) first under Favorite Medals, when there are any,
+            // then Aurora's own under Other Medals.
+            List<string> favorites = tab == medalTab ? FavoriteFiles() : new List<string>();
+            if (favorites.Count > 0)
+                files.InsertRange(0, favorites);
             tab.Shown = FolderState(tab.Folder);
             tab.Grid.SetFiles(files);
+            if (favorites.Count > 0)
+                tab.Grid.SetSections(new List<KeyValuePair<string, int>>
+                {
+                    new KeyValuePair<string, int>("Favorite Medals", favorites.Count),
+                    new KeyValuePair<string, int>("Other Medals", files.Count - favorites.Count),
+                });
             UpdatePlayerDefaultButton(tab);
+            if (tab == medalTab)
+                MedalFolderChanged();
 
             if (!Directory.Exists(tab.Folder.Directory))
             {
@@ -643,12 +703,12 @@ namespace AuroraThemeManager
             if (MessageBox.Show(this, question, "Randomize " + folder.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
-            int changed = 0, converted = 0;
             Cursor = Cursors.WaitCursor;
             try
             {
                 ReplacePlaceholders(tab);
-                changed = folder.Randomize(new Random(), saved, out converted);
+                int converted;
+                folder.Randomize(new Random(), saved, out converted);
             }
             catch (Exception ex)
             {
@@ -660,6 +720,7 @@ namespace AuroraThemeManager
                 Cursor = Cursors.Default;
             }
 
+            // Medals keep their file names, so they show the shuffled ribbons, as saved games do.
             LoadImageTab(tab);
         }
 
@@ -697,10 +758,9 @@ namespace AuroraThemeManager
                 }
             }
 
-            string refilled;
             try
             {
-                refilled = tab.Folder.SetPlayerDefault(file, saved);
+                tab.Folder.SetPlayerDefault(file, saved);
             }
             catch (Exception ex)
             {
@@ -710,13 +770,22 @@ namespace AuroraThemeManager
 
             LoadImageTab(tab);
             SelectImages(tab, new List<string> { tab.Folder.PlayerDefault });
-
         }
 
         private void DeleteImages(ImageTab tab)
         {
             ImageFolder folder = tab.Folder;
             List<string> picked = tab.Grid.SelectedFiles;
+            if (tab == medalTab && picked.Any(IsFavorite))
+            {
+                // Favorites aren't in Aurora's folder: Remove from Favorites (right-click) takes them out.
+                picked = picked.Where(f => !IsFavorite(f)).ToList();
+                if (picked.Count == 0)
+                {
+                    ShowImageError(tab, "Favorites are taken out with Remove from Favorites on their right-click menu.");
+                    return;
+                }
+            }
             if (picked.Count == 0)
                 return;
 
@@ -743,11 +812,10 @@ namespace AuroraThemeManager
 
             var refilled = new List<string>();
             var placeholders = new List<string>();
-            int deleted = 0;
             Cursor = Cursors.WaitCursor;
             try
             {
-                deleted = folder.Delete(picked, saved, new Random(), refilled, placeholders);
+                folder.Delete(picked, saved, new Random(), refilled, placeholders);
             }
             catch (Exception ex)
             {
@@ -854,12 +922,6 @@ namespace AuroraThemeManager
                 Cursor = Cursors.Default;
             }
             LoadImageTab(tab);
-        }
-
-        private void ShowImageInfo(ImageTab tab, string message)
-        {
-            Log.Info(tab.Folder.Title + ": " + message.Replace("\n", " "));
-            MessageBox.Show(this, message, tab.Folder.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void ShowImageError(ImageTab tab, string message)

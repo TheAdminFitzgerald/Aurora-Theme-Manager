@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace AuroraThemeManager
@@ -10,7 +9,7 @@ namespace AuroraThemeManager
     {
         private static readonly Dictionary<string, string[]> ColorInfo = new Dictionary<string, string[]>
         {
-            ["Background"] = new[] { "Window background", "The background of windows, lists and maps." },
+            ["Background"] = new[] { "Background", "The background of windows, lists and maps." },
             ["StandardTextColour"] = new[] { "Standard text", "Most text in windows and lists." },
             ["TextEditColour"] = new[] { "Text edit", "Values and text boxes." },
             ["TextHighlightColour"] = new[] { "Text highlight", "Highlighted and selected items." },
@@ -201,7 +200,7 @@ namespace AuroraThemeManager
             return contentBottom + GroupPad - 4;
         }
 
-        private void DrawGameWindows(Graphics g, Font small, Font bold, Rectangle area)
+        private void DrawGameWindows(Graphics g, Font small, Rectangle area)
         {
             using (Font text = SampleFont(9f))
             using (Font heading = SampleFont(9f, FontStyle.Bold))

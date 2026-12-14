@@ -79,36 +79,6 @@ namespace AuroraThemeManager
             Hit(color, title, description, p => r.Contains(p));
         }
 
-        private void HitDisc(string color, string title, string description, float cx, float cy, float r)
-        {
-            float reach = Math.Max(r + 3, 6);
-            Hit(color, title, description, p => Distance(p.X, p.Y, cx, cy) <= reach);
-        }
-
-        private void HitRing(string color, string title, string description, float cx, float cy, float r)
-        {
-            Hit(color, title, description, p => Math.Abs(Distance(p.X, p.Y, cx, cy) - r) <= 3);
-        }
-
-        private void HitLine(string color, string title, string description, float x1, float y1, float x2, float y2)
-        {
-            Hit(color, title, description, p => SegmentDistance(p, x1, y1, x2, y2) <= 4);
-        }
-
-        private static float Distance(float x1, float y1, float x2, float y2)
-        {
-            float dx = x1 - x2, dy = y1 - y2;
-            return (float)Math.Sqrt(dx * dx + dy * dy);
-        }
-
-        private static float SegmentDistance(PointF p, float x1, float y1, float x2, float y2)
-        {
-            float dx = x2 - x1, dy = y2 - y1;
-            float length = dx * dx + dy * dy;
-            float t = length == 0 ? 0 : Math.Max(0, Math.Min(1, ((p.X - x1) * dx + (p.Y - y1) * dy) / length));
-            return Distance(p.X, p.Y, x1 + t * dx, y1 + t * dy);
-        }
-
         private HitArea HitAt(Point location)
         {
             for (int i = hits.Count - 1; i >= 0; i--)
@@ -197,10 +167,12 @@ namespace AuroraThemeManager
             Color back = ColorOf("Background", Color.Black);
             g.Clear(back);
             if (mode != PreviewMode.GameWindows)
-                HitRect("Background", "Map background", "The background of windows, lists and maps.", ClientRectangle);
+            {
+                string[] info = Info("Background");
+                HitRect("Background", info[0], info[1], ClientRectangle);
+            }
 
             using (Font small = SampleFont(8.25f))
-            using (Font bold = SampleFont(8.25f, FontStyle.Bold))
             {
                 switch (mode)
                 {
@@ -211,33 +183,10 @@ namespace AuroraThemeManager
                         DrawGalacticSample(g, ClientRectangle);
                         break;
                     default:
-                        DrawGameWindows(g, small, bold, ClientRectangle);
+                        DrawGameWindows(g, small, ClientRectangle);
                         break;
                 }
             }
-        }
-
-        private void Heading(Graphics g, Font font, string text, Rectangle area, Color color)
-        {
-            g.DrawString(text, font, new SolidBrush(color), area.X + 6, area.Y + 3);
-        }
-
-        private void Line(Graphics g, Color c, float width, float x1, float y1, float x2, float y2)
-        {
-            using (var pen = new Pen(c, width))
-                g.DrawLine(pen, x1, y1, x2, y2);
-        }
-
-        private void Disc(Graphics g, Color c, float cx, float cy, float r)
-        {
-            using (var brush = new SolidBrush(c))
-                g.FillEllipse(brush, cx - r, cy - r, 2 * r, 2 * r);
-        }
-
-        private void Ring(Graphics g, Color c, float cx, float cy, float r, float width = 1f, DashStyle dash = DashStyle.Solid)
-        {
-            using (var pen = new Pen(c, width) { DashStyle = dash })
-                g.DrawEllipse(pen, cx - r, cy - r, 2 * r, 2 * r);
         }
 
         private RectangleF DrawLabel(Graphics g, string text, Font font, Color c, float x, float y)
@@ -246,13 +195,6 @@ namespace AuroraThemeManager
                 g.DrawString(text, font, brush, x, y);
             SizeF size = g.MeasureString(text, font);
             return new RectangleF(x, y, size.Width, size.Height);
-        }
-
-        private RectangleF ColorText(Graphics g, string text, Font font, string color, Color fallback, float x, float y, string title, string description)
-        {
-            RectangleF r = DrawLabel(g, text, font, ColorOf(color, fallback), x, y);
-            HitRect(color, title, description, r);
-            return r;
         }
 
         #region Buttons
@@ -323,10 +265,12 @@ namespace AuroraThemeManager
         private readonly string[] iconKeys = new string[ToolbarIconNames.Length];
         private readonly Bitmap[] iconBitmaps = new Bitmap[ToolbarIconNames.Length];
 
-        /// <summary>
-        /// One SVG per toolbar slot, never the same file twice.  A slot whose own icon is missing gets
-        /// the first SVG in the folder that no other slot uses.
-        /// </summary>
+        // The last listing, kept while the Icons folder is unchanged (adding, removing or renaming a file changes its time).
+        private static string[] toolbarPaths;
+        private static string toolbarDir;
+        private static DateTime toolbarStamp;
+
+        /// <summary>One SVG per toolbar slot, never repeated; a slot whose icon is missing takes the first unused SVG.</summary>
         private static string[] ToolbarIconPaths()
         {
             var paths = new string[ToolbarIconNames.Length];
@@ -335,6 +279,9 @@ namespace AuroraThemeManager
                 string dir = IconCatalog.IconsDirectory();
                 if (!Directory.Exists(dir))
                     return paths;
+                DateTime stamp = Directory.GetLastWriteTimeUtc(dir);
+                if (toolbarPaths != null && dir == toolbarDir && stamp == toolbarStamp)
+                    return toolbarPaths;
                 var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < paths.Length; i++)
                 {
@@ -348,6 +295,9 @@ namespace AuroraThemeManager
                 for (int i = 0; i < paths.Length; i++)
                     if (paths[i] == null && spare.Count > 0)
                         paths[i] = spare.Dequeue();
+                toolbarPaths = paths;
+                toolbarDir = dir;
+                toolbarStamp = stamp;
             }
             catch
             {

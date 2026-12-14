@@ -52,10 +52,13 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="ZoomTip.cs" />
+    <Compile Include="NaturalOrder.cs" />
     <Compile Include="AuroraConfig.cs" />
     <Compile Include="AuroraDefaults.cs" />
     <Compile Include="IconCatalog.cs" />
@@ -67,6 +70,11 @@
     <Compile Include="ColorPicker.cs" />
     <Compile Include="EventColours.cs" />
     <Compile Include="EventColourGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MedalNames.cs" />
+    <Compile Include="Medals.cs" />
+    <Compile Include="MedalConditionList.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Settings.cs">
@@ -90,6 +98,9 @@
     <Compile Include="Settings.Events.cs">
       <DependentUpon>Settings.cs</DependentUpon>
     </Compile>
+    <Compile Include="Settings.Medals.cs">
+      <DependentUpon>Settings.cs</DependentUpon>
+    </Compile>
     <Compile Include="PreviewForm.cs" />
     <Compile Include="ThemePreview.cs">
       <SubType>Component</SubType>
@@ -100,6 +111,8 @@
     <Compile Include="ThemePreview.Maps.cs">
       <DependentUpon>ThemePreview.cs</DependentUpon>
     </Compile>
+    <!-- The Medal Generator (once AMG.exe), built in. -->
+    <Compile Include="MedalGenerator/*.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -108,7 +121,13 @@
     <EmbeddedResource Include="Resources/Themes/*.xml" LogicalName="AuroraThemeManager.Resources.Themes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources/Events/EventTypes.csv" LogicalName="AuroraThemeManager.Resources.Events.EventTypes.csv" />
     <EmbeddedResource Include="Resources/Events/DesignSample.csv" LogicalName="AuroraThemeManager.Resources.Events.DesignSample.csv" />
+    <EmbeddedResource Include="Resources/Medals/MedalConditions.csv" LogicalName="AuroraThemeManager.Resources.Medals.MedalConditions.csv" />
+    <EmbeddedResource Include="Resources/Medals/DefaultMedals.csv" LogicalName="AuroraThemeManager.Resources.Medals.DefaultMedals.csv" />
     <EmbeddedResource Include="Settings.resx" />
+    <EmbeddedResource Include="Resources/MedalGenerator/colors.json" LogicalName="AuroraMedalGenerator.Resources.colors.json" />
+    <EmbeddedResource Include="Resources/MedalGenerator/style.json" LogicalName="AuroraMedalGenerator.Resources.style.json" />
+    <EmbeddedResource Include="Resources/MedalGenerator/patterns.json" LogicalName="AuroraMedalGenerator.Resources.patterns.json" />
+    <EmbeddedResource Include="Resources/MedalGenerator/CourierPrime-Bold.ttf" LogicalName="AuroraMedalGenerator.Resources.CourierPrime-Bold.ttf" />
   </ItemGroup>
 
   <Import Project="Deploy.local.props" Condition="Exists('Deploy.local.props')" />

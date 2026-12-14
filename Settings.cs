@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -18,6 +17,12 @@ namespace AuroraThemeManager
         internal static bool FirstLaunch = true;
 
         internal static bool ShowTransparencySelectors;
+
+        /// <summary>
+        /// "gameId:raceId" while Active Medals are the game's own medals (Scott: Read Medals from Game), so a new ribbon
+        /// swaps picture files rather than giving the medal another file name; empty otherwise.
+        /// </summary>
+        internal static string MedalGameLink = "";
 
         private static string GetConfigFilePath()
         {
@@ -53,6 +58,7 @@ namespace AuroraThemeManager
                 }
 
                 string text;
+                MedalGameLink = values.TryGetValue("medals_game_link", out text) ? text : "";
                 CurrentPreset = values.TryGetValue("current_preset", out text) && text.Length > 0 ? text : "";
                 bool first;
                 FirstLaunch = !values.TryGetValue("firstlaunch", out text) || !bool.TryParse(text, out first) || first;
@@ -77,7 +83,8 @@ namespace AuroraThemeManager
                     "# Aurora Theme Manager settings",
                     "current_preset=" + CurrentPreset,
                     "firstlaunch=" + FirstLaunch,
-                    "transparency_selectors=" + ShowTransparencySelectors
+                    "transparency_selectors=" + ShowTransparencySelectors,
+                    "medals_game_link=" + MedalGameLink,
                 });
             }
             catch (Exception ex)
@@ -538,7 +545,7 @@ namespace AuroraThemeManager
             Dictionary<string, string> values = ReadPreset(name);
             if (values.Count == 0)
             {
-                MessageBox.Show("The theme '" + name + "' could not be read.", Program.AppName);
+                MessageBox.Show(this, "The theme '" + name + "' could not be read.", Program.AppName);
                 SelectPreset(selectedTheme);
                 return;
             }
@@ -628,18 +635,18 @@ namespace AuroraThemeManager
                 string name = textBox.Text.Trim();
                 if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 {
-                    MessageBox.Show("A theme name cannot contain these characters: " + new string(Path.GetInvalidFileNameChars().Where(c => c > 31).ToArray()),
+                    MessageBox.Show(this, "A theme name cannot contain these characters: " + new string(Path.GetInvalidFileNameChars().Where(c => c > 31).ToArray()),
                         "Invalid Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
                 if (AuroraDefaults.Presets.Keys.Any(k => k.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    MessageBox.Show("'" + name + "' is a built-in theme name.", "Invalid Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "'" + name + "' is a built-in theme name.", "Invalid Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
 
                 if (File.Exists(PresetPath(name)) &&
-                    MessageBox.Show("Theme '" + name + "' already exists.  Overwrite it?", "Confirm Overwrite",
+                    MessageBox.Show(this, "Theme '" + name + "' already exists.  Overwrite it?", "Confirm Overwrite",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     return false;
 
@@ -669,15 +676,24 @@ namespace AuroraThemeManager
             string name = selectedTheme;
             if (name == null || AuroraDefaults.Presets.ContainsKey(name))
             {
-                MessageBox.Show("The built-in themes cannot be deleted.", Program.AppName);
+                MessageBox.Show(this, "The built-in themes cannot be deleted.", Program.AppName);
                 return;
             }
 
-            if (MessageBox.Show("Delete theme '" + name + "'?", "Confirm Delete",
+            if (MessageBox.Show(this, "Delete theme '" + name + "'?", "Confirm Delete",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
 
-            try { File.Delete(PresetPath(name)); } catch (Exception ex) { MessageBox.Show(ex.Message); return; }
+            try
+            {
+                File.Delete(PresetPath(name));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Could not delete the theme '" + name + "':\n" + ex.Message, Program.AppName,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             Log.Info("Deleted theme '" + name + "'");
             themeModified = false;
             CurrentPreset = "";

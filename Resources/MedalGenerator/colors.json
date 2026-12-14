@@ -1,0 +1,709 @@
+{
+ "about": "MIL-DTL-11589 cable colors and their screen values, as the us-military-insignia repository drew them (specs/colors.json), recovered on 2026-12-10 from the 702 Specification Ribbons (SVG) drawings: only the 88 cables those ribbons use. `uses` counts the stripes of that cable across ribbons.json. `field` counts the ribbons where it covers the most width; `wide` and `thin` count its stripes at least 3/16 inch and at most 1/16 inch wide (on a 1-3/8 inch ribbon).",
+ "cables": {
+  "67101": {
+   "name": "White",
+   "screen": "#FFFFFF",
+   "uses": 1478,
+   "field": 72,
+   "wide": 201,
+   "thin": 907
+  },
+  "67103": {
+   "name": "Air Force Yellow",
+   "screen": "#FFCD00",
+   "uses": 167,
+   "field": 10,
+   "wide": 19,
+   "thin": 115
+  },
+  "67104": {
+   "name": "Golden Yellow",
+   "screen": "#FFCD00",
+   "uses": 372,
+   "field": 21,
+   "wide": 63,
+   "thin": 248
+  },
+  "67105": {
+   "name": "Old Gold",
+   "screen": "#E2B41E",
+   "uses": 42,
+   "field": 5,
+   "wide": 9,
+   "thin": 21
+  },
+  "67106": {
+   "name": "Cable 67106",
+   "screen": "#E2B41E",
+   "uses": 43,
+   "field": 3,
+   "wide": 3,
+   "thin": 30
+  },
+  "67107": {
+   "name": "Goldenlight",
+   "screen": "#FFC658",
+   "uses": 150,
+   "field": 10,
+   "wide": 12,
+   "thin": 101
+  },
+  "67108": {
+   "name": "Yellow",
+   "screen": "#FFC72C",
+   "uses": 110,
+   "field": 4,
+   "wide": 8,
+   "thin": 66
+  },
+  "67109": {
+   "name": "Golden Orange",
+   "screen": "#FF9E1B",
+   "uses": 77,
+   "field": 7,
+   "wide": 35,
+   "thin": 32
+  },
+  "67110": {
+   "name": "Orange",
+   "screen": "#FC4C02",
+   "uses": 93,
+   "field": 5,
+   "wide": 15,
+   "thin": 70
+  },
+  "67111": {
+   "name": "Scarlet",
+   "screen": "#BA0C2F",
+   "uses": 524,
+   "field": 30,
+   "wide": 95,
+   "thin": 324
+  },
+  "67112": {
+   "name": "Crimson",
+   "screen": "#A50050",
+   "uses": 50,
+   "field": 8,
+   "wide": 16,
+   "thin": 30
+  },
+  "67113": {
+   "name": "Brick Red",
+   "screen": "#862633",
+   "uses": 5,
+   "field": 0,
+   "wide": 1,
+   "thin": 0
+  },
+  "67114": {
+   "name": "Maroon",
+   "screen": "#572932",
+   "uses": 70,
+   "field": 13,
+   "wide": 23,
+   "thin": 28
+  },
+  "67115": {
+   "name": "Purple",
+   "screen": "#5F259F",
+   "uses": 167,
+   "field": 15,
+   "wide": 46,
+   "thin": 100
+  },
+  "67116": {
+   "name": "Blue Hq",
+   "screen": "#B7C9D3",
+   "uses": 16,
+   "field": 0,
+   "wide": 0,
+   "thin": 16
+  },
+  "67117": {
+   "name": "Bluebird",
+   "screen": "#7BAFD4",
+   "uses": 502,
+   "field": 62,
+   "wide": 141,
+   "thin": 195
+  },
+  "67118": {
+   "name": "Ultramarine Blue",
+   "screen": "#001489",
+   "uses": 679,
+   "field": 87,
+   "wide": 193,
+   "thin": 330
+  },
+  "67119": {
+   "name": "Brittany Blue",
+   "screen": "#A3C7D2",
+   "uses": 81,
+   "field": 13,
+   "wide": 21,
+   "thin": 46
+  },
+  "67120": {
+   "name": "Light Blue",
+   "screen": "#5B7F95",
+   "uses": 12,
+   "field": 1,
+   "wide": 4,
+   "thin": 4
+  },
+  "67121": {
+   "name": "Cable 67121",
+   "screen": "#003E51",
+   "uses": 8,
+   "field": 0,
+   "wide": 2,
+   "thin": 0
+  },
+  "67122": {
+   "name": "Cobalt Blue",
+   "screen": "#00205B",
+   "uses": 107,
+   "field": 17,
+   "wide": 33,
+   "thin": 43
+  },
+  "67123": {
+   "name": "Blue Hx",
+   "screen": "#0C2340",
+   "uses": 2,
+   "field": 0,
+   "wide": 2,
+   "thin": 0
+  },
+  "67124": {
+   "name": "Flag Blue",
+   "screen": "#041E42",
+   "uses": 103,
+   "field": 10,
+   "wide": 25,
+   "thin": 48
+  },
+  "67126": {
+   "name": "Dark Blue",
+   "screen": "#00263A",
+   "uses": 8,
+   "field": 2,
+   "wide": 4,
+   "thin": 4
+  },
+  "67127": {
+   "name": "Mosstone Green",
+   "screen": "#7A9A01",
+   "uses": 43,
+   "field": 1,
+   "wide": 4,
+   "thin": 34
+  },
+  "67128": {
+   "name": "Emerald",
+   "screen": "#64A70B",
+   "uses": 91,
+   "field": 5,
+   "wide": 9,
+   "thin": 65
+  },
+  "67129": {
+   "name": "Green",
+   "screen": "#215732",
+   "uses": 220,
+   "field": 19,
+   "wide": 53,
+   "thin": 95
+  },
+  "67131": {
+   "name": "Army Green (Uniform)",
+   "screen": "#284734",
+   "uses": 2,
+   "field": 0,
+   "wide": 0,
+   "thin": 0
+  },
+  "67132": {
+   "name": "Light Green",
+   "screen": "#92ACA0",
+   "uses": 4,
+   "field": 0,
+   "wide": 0,
+   "thin": 2
+  },
+  "67133": {
+   "name": "Olive Drab",
+   "screen": "#695B24",
+   "uses": 9,
+   "field": 2,
+   "wide": 3,
+   "thin": 4
+  },
+  "67134": {
+   "name": "Olive",
+   "screen": "#4E5B31",
+   "uses": 2,
+   "field": 0,
+   "wide": 0,
+   "thin": 0
+  },
+  "67135": {
+   "name": "Buff",
+   "screen": "#B9975B",
+   "uses": 32,
+   "field": 3,
+   "wide": 8,
+   "thin": 16
+  },
+  "67136": {
+   "name": "Brown",
+   "screen": "#603D20",
+   "uses": 114,
+   "field": 11,
+   "wide": 35,
+   "thin": 62
+  },
+  "67137": {
+   "name": "Silver Gray",
+   "screen": "#9EA2A2",
+   "uses": 288,
+   "field": 35,
+   "wide": 78,
+   "thin": 139
+  },
+  "67138": {
+   "name": "Black",
+   "screen": "#000000",
+   "uses": 283,
+   "field": 27,
+   "wide": 82,
+   "thin": 136
+  },
+  "67141": {
+   "name": "Eggshell",
+   "screen": "#DDCBA4",
+   "uses": 4,
+   "field": 1,
+   "wide": 2,
+   "thin": 2
+  },
+  "67142": {
+   "name": "Chamois",
+   "screen": "#F2C75C",
+   "uses": 20,
+   "field": 5,
+   "wide": 10,
+   "thin": 7
+  },
+  "67143": {
+   "name": "Jasmine",
+   "screen": "#FDD26E",
+   "uses": 8,
+   "field": 2,
+   "wide": 4,
+   "thin": 4
+  },
+  "67144": {
+   "name": "Lemon Yellow",
+   "screen": "#FBDD40",
+   "uses": 76,
+   "field": 4,
+   "wide": 7,
+   "thin": 46
+  },
+  "67145": {
+   "name": "Star Yellow",
+   "screen": "#FDDA24",
+   "uses": 21,
+   "field": 2,
+   "wide": 7,
+   "thin": 10
+  },
+  "67146": {
+   "name": "Nugget Gold",
+   "screen": "#FFD100",
+   "uses": 26,
+   "field": 0,
+   "wide": 0,
+   "thin": 26
+  },
+  "67147": {
+   "name": "Cable 67147",
+   "screen": "#8B6F4E",
+   "uses": 16,
+   "field": 0,
+   "wide": 2,
+   "thin": 13
+  },
+  "67149": {
+   "name": "Burnt Orange",
+   "screen": "#E35205",
+   "uses": 2,
+   "field": 0,
+   "wide": 0,
+   "thin": 2
+  },
+  "67150": {
+   "name": "Terra Cotta",
+   "screen": "#963821",
+   "uses": 1,
+   "field": 1,
+   "wide": 1,
+   "thin": 0
+  },
+  "67151": {
+   "name": "Paprica",
+   "screen": "#FA4616",
+   "uses": 51,
+   "field": 4,
+   "wide": 6,
+   "thin": 35
+  },
+  "67152": {
+   "name": "Flame Red",
+   "screen": "#FF585D",
+   "uses": 7,
+   "field": 0,
+   "wide": 0,
+   "thin": 4
+  },
+  "67153": {
+   "name": "Apple Red",
+   "screen": "#D50032",
+   "uses": 15,
+   "field": 1,
+   "wide": 5,
+   "thin": 8
+  },
+  "67154": {
+   "name": "Marine Corps Scarlet",
+   "screen": "#E4002B",
+   "uses": 21,
+   "field": 1,
+   "wide": 5,
+   "thin": 14
+  },
+  "67155": {
+   "name": "Cardinal Red",
+   "screen": "#BA0C2F",
+   "uses": 53,
+   "field": 0,
+   "wide": 6,
+   "thin": 24
+  },
+  "67156": {
+   "name": "Old Glory Red",
+   "screen": "#BA0C2F",
+   "uses": 259,
+   "field": 20,
+   "wide": 46,
+   "thin": 150
+  },
+  "67157": {
+   "name": "Soldier Red",
+   "screen": "#6F263D",
+   "uses": 35,
+   "field": 3,
+   "wide": 5,
+   "thin": 22
+  },
+  "67158": {
+   "name": "Garnet",
+   "screen": "#6F263D",
+   "uses": 14,
+   "field": 2,
+   "wide": 10,
+   "thin": 2
+  },
+  "67159": {
+   "name": "Rally Red",
+   "screen": "#6F263D",
+   "uses": 23,
+   "field": 2,
+   "wide": 3,
+   "thin": 16
+  },
+  "67161": {
+   "name": "Imperial Purple",
+   "screen": "#981D97",
+   "uses": 31,
+   "field": 1,
+   "wide": 7,
+   "thin": 14
+  },
+  "67162": {
+   "name": "Blue Turquoise",
+   "screen": "#68D2DF",
+   "uses": 47,
+   "field": 2,
+   "wide": 2,
+   "thin": 40
+  },
+  "67163": {
+   "name": "Parrot Blue",
+   "screen": "#88DBDF",
+   "uses": 6,
+   "field": 1,
+   "wide": 2,
+   "thin": 4
+  },
+  "67164": {
+   "name": "River Blue",
+   "screen": "#006F62",
+   "uses": 74,
+   "field": 0,
+   "wide": 0,
+   "thin": 72
+  },
+  "67165": {
+   "name": "Grotto Blue",
+   "screen": "#00C1D5",
+   "uses": 104,
+   "field": 8,
+   "wide": 10,
+   "thin": 58
+  },
+  "67166": {
+   "name": "Peacock Blue",
+   "screen": "#0092BC",
+   "uses": 6,
+   "field": 0,
+   "wide": 2,
+   "thin": 2
+  },
+  "67168": {
+   "name": "Forget-Me-Not Blue",
+   "screen": "#9ADBE8",
+   "uses": 82,
+   "field": 3,
+   "wide": 5,
+   "thin": 64
+  },
+  "67170": {
+   "name": "Ostende Blue",
+   "screen": "#7BAFD4",
+   "uses": 17,
+   "field": 2,
+   "wide": 3,
+   "thin": 14
+  },
+  "67171": {
+   "name": "Cannes Blue",
+   "screen": "#7BAFD4",
+   "uses": 18,
+   "field": 0,
+   "wide": 0,
+   "thin": 16
+  },
+  "67172": {
+   "name": "Oriental Blue",
+   "screen": "#0072CE",
+   "uses": 104,
+   "field": 10,
+   "wide": 21,
+   "thin": 44
+  },
+  "67173": {
+   "name": "Victory Medal Blue #1",
+   "screen": "#004B87",
+   "uses": 12,
+   "field": 1,
+   "wide": 2,
+   "thin": 10
+  },
+  "67174": {
+   "name": "Victory Medal Blue #2",
+   "screen": "#004B87",
+   "uses": 24,
+   "field": 1,
+   "wide": 3,
+   "thin": 21
+  },
+  "67175": {
+   "name": "Imperial Blue",
+   "screen": "#003DA5",
+   "uses": 38,
+   "field": 2,
+   "wide": 3,
+   "thin": 35
+  },
+  "67176": {
+   "name": "Yale Blue",
+   "screen": "#0072CE",
+   "uses": 9,
+   "field": 1,
+   "wide": 3,
+   "thin": 2
+  },
+  "67177": {
+   "name": "Corsaire Blue",
+   "screen": "#002D72",
+   "uses": 30,
+   "field": 4,
+   "wide": 6,
+   "thin": 10
+  },
+  "67178": {
+   "name": "Old Glory Blue",
+   "screen": "#012169",
+   "uses": 244,
+   "field": 28,
+   "wide": 54,
+   "thin": 129
+  },
+  "67179": {
+   "name": "Navy Blue #1",
+   "screen": "#041E42",
+   "uses": 182,
+   "field": 30,
+   "wide": 53,
+   "thin": 78
+  },
+  "67180": {
+   "name": "Navy Blue #2",
+   "screen": "#041E42",
+   "uses": 34,
+   "field": 2,
+   "wide": 7,
+   "thin": 13
+  },
+  "67181": {
+   "name": "Graphite Blue",
+   "screen": "#00263A",
+   "uses": 43,
+   "field": 7,
+   "wide": 12,
+   "thin": 18
+  },
+  "67183": {
+   "name": "Gherkin Green",
+   "screen": "#4A7729",
+   "uses": 10,
+   "field": 1,
+   "wide": 2,
+   "thin": 6
+  },
+  "67184": {
+   "name": "Aspic Green",
+   "screen": "#BFB800",
+   "uses": 17,
+   "field": 1,
+   "wide": 1,
+   "thin": 16
+  },
+  "67185": {
+   "name": "Cable 67185",
+   "screen": "#C5E86C",
+   "uses": 4,
+   "field": 1,
+   "wide": 0,
+   "thin": 2
+  },
+  "67186": {
+   "name": "Cable 67186",
+   "screen": "#A4D65E",
+   "uses": 64,
+   "field": 7,
+   "wide": 31,
+   "thin": 17
+  },
+  "67187": {
+   "name": "Cable 67187",
+   "screen": "#43B02A",
+   "uses": 49,
+   "field": 1,
+   "wide": 3,
+   "thin": 44
+  },
+  "67188": {
+   "name": "Cable 67188",
+   "screen": "#009A44",
+   "uses": 16,
+   "field": 2,
+   "wide": 4,
+   "thin": 10
+  },
+  "67189": {
+   "name": "Cable 67189",
+   "screen": "#00843D",
+   "uses": 77,
+   "field": 10,
+   "wide": 25,
+   "thin": 28
+  },
+  "67190": {
+   "name": "Cable 67190",
+   "screen": "#007A33",
+   "uses": 106,
+   "field": 16,
+   "wide": 33,
+   "thin": 46
+  },
+  "67191": {
+   "name": "Cable 67191",
+   "screen": "#115740",
+   "uses": 41,
+   "field": 3,
+   "wide": 7,
+   "thin": 20
+  },
+  "67193": {
+   "name": "Cable 67193",
+   "screen": "#B0AA7E",
+   "uses": 2,
+   "field": 0,
+   "wide": 2,
+   "thin": 0
+  },
+  "67194": {
+   "name": "Cable 67194",
+   "screen": "#B86125",
+   "uses": 111,
+   "field": 9,
+   "wide": 24,
+   "thin": 56
+  },
+  "67196": {
+   "name": "Cable 67196",
+   "screen": "#73381D",
+   "uses": 10,
+   "field": 1,
+   "wide": 2,
+   "thin": 3
+  },
+  "67199": {
+   "name": "Cable 67199",
+   "screen": "#7C878E",
+   "uses": 13,
+   "field": 1,
+   "wide": 1,
+   "thin": 10
+  },
+  "67200": {
+   "name": "Cable 67200",
+   "screen": "#54585A",
+   "uses": 2,
+   "field": 0,
+   "wide": 1,
+   "thin": 1
+  },
+  "#A8A9AD": {
+   "name": "Silver Metallic",
+   "screen": "#A8A9AD",
+   "uses": 7,
+   "field": 0,
+   "wide": 0,
+   "thin": 7
+  },
+  "metallic-gold": {
+   "name": "Metallic Gold",
+   "screen": "#E2B41E",
+   "uses": 2,
+   "field": 0,
+   "wide": 0,
+   "thin": 2
+  }
+ }
+}

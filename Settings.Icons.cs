@@ -47,7 +47,7 @@ namespace AuroraThemeManager
 
             txtIconSearch.TextChanged += (s, e) => ApplyIconFilter();
             btnIconCheck.Click += (s, e) => CheckForNewIcons();
-            tips.SetToolTip(btnIconCheck, "Compares the icon cache with game-icons.net and downloads any icons that are new or missing.  This is the only time Aurora Theme Manager looks for updates after the first launch.");
+            tips.SetToolTip(btnIconCheck, "Download new or missing icons from game-icons.net.  After the first launch, ATM only checks for icons when you click this.");
 
             iconGrid.GridBack = PanelBack;
             iconGrid.IconChosen += icon => ChooseIcon(icon);

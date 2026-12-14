@@ -1,5 +1,4 @@
-﻿using System;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AuroraThemeManager
@@ -26,7 +25,6 @@ namespace AuroraThemeManager
             Shown += (s, e) => ShowSelected();
             Controls.Add(tabs);
 
-            preview.Dock = DockStyle.Fill;
             ShowSelected();
 
             Load += (s, e) => AppIcon.ApplyTo(this);
